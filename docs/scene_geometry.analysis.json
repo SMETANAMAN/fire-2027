@@ -1,5 +1,5 @@
 {
-  "version": "0.1-analysis",
+  "version": "0.2-analysis-compass",
   "reference": "master_reference.png",
   "canvas": {
     "width": 1672,
@@ -1348,119 +1348,122 @@
       "status": "draft_trace"
     },
     {
-      "id": "cta",
-      "label": "Основная кнопка",
+      "id": "compass",
+      "label": "Путеводная звезда",
       "action": "card",
       "z": 50,
       "geometryBounds": [
-        511,
-        693,
-        575,
-        131
+        1245,
+        799,
+        139,
+        76
       ],
       "visibleBounds": [
-        511,
-        693,
-        575,
-        131
+        1245,
+        799,
+        139,
+        76
       ],
       "anchor": [
-        801,
-        766
+        1315,
+        835
       ],
       "outline": [
         [
-          511,
-          761
+          1245,
+          836
         ],
         [
-          553,
-          716
+          1247,
+          828
         ],
         [
-          558,
-          713
+          1257,
+          818
         ],
         [
-          773,
-          713
+          1272,
+          810
         ],
         [
-          786,
-          708
+          1293,
+          803
         ],
         [
-          791,
-          710
+          1312,
+          799
         ],
         [
-          799,
-          697
+          1333,
+          799
         ],
         [
-          802,
-          692
+          1352,
+          802
         ],
         [
-          807,
-          709
+          1368,
+          808
         ],
         [
-          817,
-          707
+          1379,
+          818
         ],
         [
-          830,
-          714
+          1384,
+          828
         ],
         [
-          1035,
-          713
+          1383,
+          838
         ],
         [
-          1042,
-          720
+          1379,
+          849
         ],
         [
-          1083,
-          758
+          1367,
+          859
         ],
         [
-          1086,
-          765
+          1350,
+          866
         ],
         [
-          1080,
-          777
+          1328,
+          872
         ],
         [
-          1049,
-          823
+          1307,
+          874
         ],
         [
-          551,
-          824
+          1287,
+          872
         ],
         [
-          541,
-          809
+          1269,
+          867
         ],
         [
-          513,
-          770
+          1255,
+          859
+        ],
+        [
+          1248,
+          849
         ]
       ],
-      "outlineMask": "regions/cta_outline.png",
-      "hitAlpha": "masks/cta.png",
-      "crop": {
-        "file": "reference_crops/cta.png",
-        "x": 509,
-        "y": 691,
-        "width": 579,
-        "height": 135
-      },
+      "hitAlpha": "site/showcase/assets/masks/compass.png",
+      "maskBounds": [
+        1245,
+        799,
+        139,
+        76
+      ],
       "color": "#FFD574",
-      "status": "draft_trace"
+      "status": "draft_trace",
+      "notes": "Только корпус медали, шнур и свечение вне alpha. Табличка CTA удалена по FIRE-003."
     }
   ],
   "occlusion": {
@@ -2346,11 +2349,12 @@
     },
     {
       "z": 50,
-      "asset": "cta"
+      "asset": "compass",
+      "notes": "interactive guiding-star medallion, traced from original reference"
     },
     {
       "z": 60,
-      "asset": "logo and live CTA text",
+      "asset": "logo and hover labels",
       "notes": "text not in interaction alpha"
     },
     {
@@ -2364,7 +2368,7 @@
     "reject points outside master",
     "test hitAlpha in descending z; alpha >= 128",
     "ignore shadow, halo, dust, and labels",
-    "register and receipt dispatch about; hero and CTA dispatch card",
+    "register and receipt dispatch about; hero and compass dispatch card",
     "replace draft masks with actual aligned visible asset alpha; if dynamic, transform the alpha with the rendered object and apply front occlusion"
   ]
 }
