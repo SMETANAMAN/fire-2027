@@ -1,4 +1,4 @@
-import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest } from './scene-core.mjs';
+import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest } from './scene-core.mjs?v=fire004';
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), stage=$('stage'), status=$('status'), ctx=canvas.getContext('2d');
 const manifest=validateManifest(await fetch(new URL('./scene.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Scene manifest unavailable');return r.json()}));
