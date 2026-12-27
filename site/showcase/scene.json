@@ -1,0 +1,209 @@
+{
+  "version": "0.1-draft",
+  "coordinateSpace": {
+    "width": 1672,
+    "height": 941
+  },
+  "alphaThreshold": 128,
+  "stage": "geometry-preview",
+  "layers": [
+    {
+      "id": "master-draft",
+      "src": "assets/master-draft.png",
+      "bounds": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "z": 0
+    }
+  ],
+  "targets": [
+    {
+      "id": "hero",
+      "label": "Главная открытка",
+      "action": "card",
+      "z": 30,
+      "anchor": [
+        742,
+        419
+      ],
+      "bounds": [
+        560,
+        172,
+        362,
+        478
+      ],
+      "mask": "assets/masks/hero.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "art",
+      "label": "Художественная концепция",
+      "action": "art",
+      "z": 24,
+      "anchor": [
+        350,
+        306
+      ],
+      "bounds": [
+        231,
+        211,
+        248,
+        188
+      ],
+      "mask": "assets/masks/art.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "method",
+      "label": "Методология",
+      "action": "method",
+      "z": 25,
+      "anchor": [
+        310,
+        540
+      ],
+      "bounds": [
+        174,
+        436,
+        291,
+        240
+      ],
+      "mask": "assets/masks/method.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "Инструменты",
+      "action": "tools",
+      "z": 24,
+      "anchor": [
+        1095,
+        285
+      ],
+      "bounds": [
+        967,
+        184,
+        268,
+        196
+      ],
+      "mask": "assets/masks/tools.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "film",
+      "label": "Проморолик",
+      "action": "film",
+      "z": 25,
+      "anchor": [
+        1163,
+        502
+      ],
+      "bounds": [
+        1035,
+        413,
+        262,
+        189
+      ],
+      "mask": "assets/masks/film.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "register",
+      "label": "Касса",
+      "action": "about",
+      "z": 40,
+      "anchor": [
+        1493,
+        388
+      ],
+      "bounds": [
+        1253,
+        160,
+        419,
+        652
+      ],
+      "mask": "assets/masks/register.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "Чек",
+      "action": "about",
+      "z": 41,
+      "anchor": [
+        1437,
+        631
+      ],
+      "bounds": [
+        1311,
+        463,
+        269,
+        333
+      ],
+      "mask": "assets/masks/receipt.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "Основная кнопка",
+      "action": "card",
+      "z": 50,
+      "anchor": [
+        801,
+        766
+      ],
+      "bounds": [
+        511,
+        693,
+        575,
+        131
+      ],
+      "mask": "assets/masks/cta.png",
+      "maskBounds": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    }
+  ],
+  "occluders": []
+}

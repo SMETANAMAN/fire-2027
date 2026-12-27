@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { inflateSync } from 'node:zlib';
+import { contain,scenePoint,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
+const dir=new URL('../site/showcase/',import.meta.url), m=validateManifest(JSON.parse(await readFile(new URL('scene.json',dir),'utf8')));
+// Minimal independent PNG RGBA 8-bit decoder for the generated mask fixtures.
+function pngAlpha(p){
+  assert.equal(p.readUInt32BE(0),0x89504e47);let i=8,w,h,parts=[];
+  while(i<p.length){const n=p.readUInt32BE(i),t=p.toString('ascii',i+4,i+8),b=p.subarray(i+8,i+8+n);i+=n+12;
+    if(t==='IHDR'){w=b.readUInt32BE(0);h=b.readUInt32BE(4);assert.equal(b[8],8);assert.equal(b[9],6);assert.equal(b[12],0)}else if(t==='IDAT')parts.push(b);else if(t==='IEND')break;
+  }
+  const raw=inflateSync(Buffer.concat(parts)),stride=w*4,alpha=new Uint8Array(w*h),prev=new Uint8Array(stride),line=new Uint8Array(stride);
+  function paeth(a,b,c){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c;}
+  let offset=0;
+  for(let y=0;y<h;y++){const f=raw[offset++];assert.ok(f<=4);
+    for(let x=0;x<stride;x++){const a=x>=4?line[x-4]:0,b=prev[x],c=x>=4?prev[x-4]:0,p=f===0?0:f===1?a:f===2?b:f===3?Math.floor((a+b)/2):paeth(a,b,c);line[x]=(raw[offset++]+p)&255;if(x%4===3)alpha[y*w+((x-3)/4)]=line[x];}
+    prev.set(line);
+  }
+  return{width:w,height:h,alpha};
+}
+const planes=new Map();
+for(const t of m.targets)planes.set(t.mask,pngAlpha(await readFile(new URL(t.mask,dir))));
+test('canonical geometry and actual PNG alpha: 15 control points',()=>{
+  const pick=makePicker(m,planes),pts=[[742,419,'hero'],[350,306,'art'],[310,540,'method'],[1095,285,'tools'],[1163,502,'film'],[1493,388,'register'],[1437,631,'receipt'],[801,766,'cta'],[15,30,null],[1550,70,null],[380,595,null],[1060,576,null],[-1,0,null],[1672,20,null],[0,941,null]];
+  for(const[x,y,k]of pts)assert.equal(pick({x,y})?.id??null,k,x+','+y);
+});
+test('scaling preserves master coordinates and rejects letterbox',()=>{
+  for(const [w,h] of [[1920,1080],[390,844],[800,600],[1440,900]]){
+    const r=contain(w,h,1672,941),point=scenePoint(r.left+r.width*742/1672,r.top+r.height*419/941,r,1672,941);
+    assert.equal(makePicker(m,planes)(point).id,'hero');assert.equal(scenePoint(r.left-1,r.top,r,1672,941),null);
+  }
+});
+test('cropped alpha with blocker and transparency',()=>{
+  assert.equal(sampleAlpha({width:2,height:1,alpha:new Uint8Array([0,255])},13,20,[10,20,4,2]),255);
+  const t={id:'test',z:10,bounds:[0,0,10,10],mask:'solid',maskBounds:[0,0,10,10],action:'x'};
+  const p=new Map([['solid',{width:1,height:1,alpha:new Uint8Array([255])}],['rail',{width:1,height:1,alpha:new Uint8Array([255])}]]);
+  const manifest={coordinateSpace:{width:1672,height:941},alphaThreshold:128,targets:[t],occluders:[{id:'rail',z:20,bounds:[0,0,3,3],mask:'rail',maskBounds:[0,0,3,3]}]};
+  const pick=makePicker(manifest,p);assert.equal(pick({x:1,y:1}),null);assert.equal(pick({x:5,y:5}).id,'test');
+});
+test('all declared visual layers and mask source files exist',async()=>{
+  for(const s of [...m.layers.map(l=>l.src),...m.targets.map(t=>t.mask)])assert.ok((await readFile(new URL(s,dir))).length>100,s);
+});
