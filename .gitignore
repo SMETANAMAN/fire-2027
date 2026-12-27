@@ -1,0 +1,9 @@
+/dist/
+/node_modules/
+/patches/
+.DS_Store
+*.tmp
+*.log
+
+/site/intro.mp4
+/site/intro.mp4.restore-tmp
