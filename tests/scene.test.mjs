@@ -39,5 +39,14 @@ test('cropped alpha with blocker and transparency',()=>{
   const pick=makePicker(manifest,p);assert.equal(pick({x:1,y:1}),null);assert.equal(pick({x:5,y:5}).id,'test');
 });
 test('all declared visual layers and mask source files exist',async()=>{
-  for(const s of [...m.layers.map(l=>l.src),...m.targets.map(t=>t.mask)])assert.ok((await readFile(new URL(s,dir))).length>100,s);
+  for(const s of [...m.layers.filter(l=>l.src).map(l=>l.src),...m.targets.map(t=>t.mask)])assert.ok((await readFile(new URL(s,dir))).length>100,s);
+});
+
+test('primitive layout: no draft raster; exact active bounds, outlines and z',async()=>{
+ const g=JSON.parse(await readFile(new URL('../docs/scene_geometry.analysis.json',import.meta.url),'utf8'));
+ assert.ok(m.layers.every(l=>Array.isArray(l.primitive)));
+ assert.ok(!m.layers.some(l=>l.id.includes('scroll')));
+ for(const t of m.targets){const o=g.objects.find(o=>o.id===t.id),l=m.layers.find(l=>l.id==='layer-'+t.id);assert.deepEqual(t.bounds,o.visibleBounds);assert.deepEqual(l.bounds,o.geometryBounds);assert.deepEqual(l.primitive[0].points,o.outline);assert.equal(l.z,t.z);}
+ const front=m.layers.find(l=>l.id==='layer-rack-front');assert.equal(front.z,35);
+ assert.deepEqual(front.primitive.slice(0,g.occlusion.railStrokes.length).map(p=>[p.points,p.width]),g.occlusion.railStrokes);
 });

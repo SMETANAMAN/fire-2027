@@ -45,7 +45,10 @@ export function validateManifest(m){
     if(!e.id||ids.has(e.id)||!Number.isFinite(e.z))throw Error('Bad layer/target '+e.id);
     ids.add(e.id);rect(e.bounds,e.id);
     if(e.src)file(e.src,e.id);
-    else{file(e.mask,e.id);rect(e.maskBounds,e.id);}
+    else if(Array.isArray(e.primitive)){
+      if(!e.primitive.length)throw Error('Empty primitive '+e.id);
+      for(const p of e.primitive){if(!['polygon','line','rect'].includes(p.kind))throw Error('Unknown primitive '+e.id);if(p.kind==='rect')rect(p.rect,e.id);else if(!Array.isArray(p.points)||p.points.length<2||p.points.some(q=>!Array.isArray(q)||q.length!==2||!q.every(Number.isFinite)))throw Error('Invalid points '+e.id);}
+    }else{file(e.mask,e.id);rect(e.maskBounds,e.id);}
   }
   return m;
 }
