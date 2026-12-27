@@ -1,4 +1,4 @@
-import { contain, scenePoint, makePicker, validateManifest } from './scene-core.mjs';
+import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest } from './scene-core.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), stage=$('stage'), status=$('status'), ctx=canvas.getContext('2d');
 const manifest=validateManifest(await fetch(new URL('./scene.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Scene manifest unavailable');return r.json()}));
@@ -23,6 +23,15 @@ let pick=()=>null,hover=null,frame=0,debug=false;
 const compass=manifest.targets.find(t=>t.id==='compass');
 const coarse=matchMedia('(hover: none)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let glow=0,activated=false,lastTime=0;
+let camera=null,viewW=0,viewH=0,hasPanned=false;
+function positionCamera(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(!camera||w!==viewW||h!==viewH){viewW=w;viewH=h;camera=frameScene(w,h,W,H);}
+  $('pan-hint').hidden=hasPanned||viewW/viewH>=1.53;
+}
+function pan(dx,dy){if(!camera)return;camera=clampCamera({...camera,x:camera.x+dx,y:camera.y+dy},W,H);hasPanned=true;schedule();}
+function locateTarget(t){if(!camera)return;const [x,y,w,h]=t.bounds;if(x>=camera.x&&x+w<=camera.x+camera.width&&y>=camera.y&&y+h<=camera.y+camera.height)return;camera=clampCamera({...camera,x:t.anchor[0]-camera.width/2,y:t.anchor[1]-camera.height/2},W,H);schedule();}
+
 function drawCompass(l){
   const [x,y]=compass.anchor;
   // Glow decorates the surface only; it never changes the independent alpha hit mask.
@@ -32,7 +41,7 @@ function drawCompass(l){
   halo.addColorStop(1,'rgba(244,183,92,0)');
   ctx.fillStyle=halo;ctx.fillRect(-98,-98,196,196);ctx.restore();
   for(const p of l.primitive.slice(0,-1))drawPrimitive(p);
-  ctx.save();ctx.shadowColor='#ffcb7e';ctx.shadowBlur=(7+glow*16)*canvas.width/W;
+  ctx.save();ctx.shadowColor='#ffcb7e';ctx.shadowBlur=(7+glow*16)*canvas.width/camera.width;
   drawPrimitive({...l.primitive.at(-1),fill:glow>.65?'#ffe1a4':'#e2b66b'});ctx.restore();
 }
 function setHover(item){const changed=hover?.id!==item?.id;hover=item;showTip(hover);if(changed)schedule();}
@@ -55,11 +64,12 @@ function guides(){
   ctx.restore();
 }
 function render(){
-  const r=contain(stage.clientWidth,stage.clientHeight,W,H);
-  canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
+  positionCamera();
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  const pw=Math.max(1,Math.round(r.width*dpr)),ph=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
-  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);
+  const pw=Math.max(1,Math.round(viewW*dpr)),ph=Math.max(1,Math.round(viewH*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
+  const sx=canvas.width/camera.width,sy=canvas.height/camera.height;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(sx,0,0,sy,-camera.x*sx,-camera.y*sy);
   for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-compass')drawCompass(l);else for(const p of l.primitive)drawPrimitive(p);}
   if(!debug)for(const t of manifest.overlayLabels||[])label(t.text,...t.anchor,t.size,t.color);
   if(debug)guides();
@@ -73,28 +83,44 @@ function schedule(){if(!frame)frame=requestAnimationFrame(now=>{
   render();if(glow!==desired)schedule();else lastTime=0;
 });}
 function showTip(item){
-  const tip=$('tooltip');if(!item&&coarse.matches&&!debug)item=compass;if(!item){tip.hidden=true;canvas.style.cursor='default';return;}
-  const r=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect();
-  const [x,y]=item.anchor||[W/2,H/2];
-  tip.textContent=item.label;tip.style.left=(r.left-sr.left+x/W*r.width)+'px';tip.style.top=(r.top-sr.top+y/H*r.height)+'px';tip.hidden=false;canvas.style.cursor='pointer';
+  const tip=$('tooltip');if(!camera)return;
+  if(!item&&coarse.matches&&!debug)item=compass;if(!item){tip.hidden=true;canvas.style.cursor='default';return;}
+  const [x,y]=item.anchor||[W/2,H/2],px=(x-camera.x)/camera.width*viewW,py=(y-camera.y)/camera.height*viewH;
+  if(px<0||px>viewW||py<0||py>viewH){tip.hidden=true;return;}
+  tip.textContent=item.label;tip.hidden=false;
+  const half=tip.offsetWidth/2+8;
+  tip.style.left=Math.max(half,Math.min(viewW-half,px))+'px';tip.style.top=Math.max(tip.offsetHeight+8,py-9)+'px';canvas.style.cursor='pointer';
 }
-function hit(e){return pick(scenePoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),W,H));}
+function point(e){return camera?cameraPoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),camera,W,H):null;}
+function hit(e){return pick(point(e));}
 function open(target){
   if(!target)return;
   if(target.action==='card'){if(target.id==='compass'&&!reduced.matches){if(activated)return;activated=true;schedule();setTimeout(()=>location.href='../index.html',180);}else location.href='../index.html';return;}
   $('detail-title').textContent=target.label;$('detail').showModal();
 }
-canvas.addEventListener('pointermove',e=>{setHover(hit(e));const p=scenePoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),W,H);status.textContent=(p?'X '+Math.floor(p.x)+' · Y '+Math.floor(p.y)+' · ':'')+(hover?hover.label+' · α '+hover.alpha:'Фон / перекрытие');});
-canvas.addEventListener('pointerleave',()=>{setHover(null);status.textContent='Альфа-каналы загружены';});
 let down=null;
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.pointerId]});
-canvas.addEventListener('pointerup',e=>{if(down&&down[2]===e.pointerId&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8)open(hit(e));down=null;});
-canvas.addEventListener('pointercancel',()=>down=null);
+canvas.addEventListener('pointermove',e=>{
+  if(down&&down.id===e.pointerId){
+    const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;
+    if(down.drag||Math.hypot(e.clientX-down.x,e.clientY-down.y)>=8){
+      down.drag=true;pan(-dx/camera.scale,-dy/camera.scale);setHover(null);canvas.style.cursor='grabbing';
+    }
+    down.lastX=e.clientX;down.lastY=e.clientY;if(down.drag)return;
+  }
+  setHover(hit(e));const p=point(e);status.textContent=(p?'X '+Math.floor(p.x)+' · Y '+Math.floor(p.y)+' · ':'')+(hover?hover.label+' · α '+hover.alpha:'Фон / перекрытие');
+});
+canvas.addEventListener('pointerleave',()=>{if(!down){setHover(null);status.textContent='Альфа-каналы загружены';}});
+canvas.addEventListener('pointerdown',e=>{if(!camera||!e.isPrimary||e.button!==0)return;down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,id:e.pointerId,drag:false};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerup',e=>{if(down?.id===e.pointerId){if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8)open(hit(e));down=null;setHover(hit(e));}});
+canvas.addEventListener('pointercancel',()=>{down=null;setHover(null);});
 $('dismiss').onclick=()=>$('detail').close();
-$('debug').onclick=()=>{debug=!debug;$('debug').setAttribute('aria-pressed',String(debug));$('debug').textContent=debug?'Скрыть сетку':'Показать сетку';schedule()};
+function toggleDebug(){debug=!debug;document.body.classList.toggle('debug',debug);$('debug').setAttribute('aria-pressed',String(debug));$('debug').setAttribute('aria-label',debug?'Скрыть сетку':'Показать сетку');$('debug').textContent=debug?'Скрыть сетку':'Сетка';schedule();}
+$('debug').onclick=toggleDebug;
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||$('detail').open||e.target instanceof HTMLButtonElement)return;if(e.key.toLowerCase()==='g'){toggleDebug();return;}const d={ArrowLeft:[-100,0],ArrowRight:[100,0],ArrowUp:[0,-100],ArrowDown:[0,100]}[e.key];if(d){e.preventDefault();pan(...d);setHover(null);}});
+addEventListener('pageshow',e=>{if(e.persisted){activated=false;setHover(null);schedule();}});
 try{
   await prepare();pick=makePicker(manifest,planes);
   const actions=new Set();
-  for(const t of manifest.targets){if(actions.has(t.action)&&t.id!=='compass')continue;actions.add(t.action);const b=document.createElement('button');b.textContent=t.label;b.onfocus=()=>setHover(t);b.onblur=()=>setHover(null);b.onclick=()=>open(t);$('keys').append(b);}
-  new ResizeObserver(schedule).observe(stage);render();status.textContent='1672 × 941 · примитивы · черновые альфа-маски';
+  for(const t of manifest.targets){if(actions.has(t.action)&&t.id!=='compass')continue;actions.add(t.action);const b=document.createElement('button');b.textContent=t.label;b.onfocus=()=>{locateTarget(t);setHover(t)};b.onblur=()=>setHover(null);b.onclick=()=>open(t);$('keys').append(b);}
+  new ResizeObserver(schedule).observe(stage);render();status.textContent='1672 × 941 · примитивы · черновые альфа-маски';status.classList.remove('loading');
 }catch(e){status.textContent=e.message;console.error(e);}

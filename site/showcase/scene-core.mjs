@@ -52,3 +52,26 @@ export function validateManifest(m){
   }
   return m;
 }
+
+
+// FIRE-004: a camera over the immutable master. Fit neither individual
+// objects nor their masks; crop and project the complete multi-layer world.
+export function frameScene(viewW,viewH,W=1672,H=941){
+  const aspect=viewW/viewH;
+  const scale=aspect<1.35
+    ?Math.max(viewW/W,viewH/810)
+    :Math.max(viewW/1522,viewH/H,Math.min(viewW/1460,viewH/790));
+  const width=viewW/scale,height=viewH/scale;
+  // The postcard is the first focus on tall/mobile viewports; on desktop
+  // favor the rack and receipt, cropping the peripheral decorations.
+  const centerX=aspect<1.35?741:Math.min(903,174+width/2);
+  return clampCamera({x:centerX-width/2,y:885-height,width,height,scale},W,H);
+}
+export function clampCamera(camera,W=1672,H=941){
+  return {...camera,x:Math.max(0,Math.min(W-camera.width,camera.x)),y:Math.max(0,Math.min(H-camera.height,camera.y))};
+}
+export function cameraPoint(clientX,clientY,rect,camera,W=1672,H=941){
+  if(rect.width<=0||rect.height<=0||clientX<rect.left||clientY<rect.top||clientX>=rect.left+rect.width||clientY>=rect.top+rect.height)return null;
+  const x=camera.x+(clientX-rect.left)*camera.width/rect.width,y=camera.y+(clientY-rect.top)*camera.height/rect.height;
+  return x>=0&&y>=0&&x<W&&y<H?{x,y}:null;
+}
