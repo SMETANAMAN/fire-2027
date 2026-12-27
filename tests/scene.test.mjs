@@ -21,8 +21,8 @@ function pngAlpha(p){
 }
 const planes=new Map();
 for(const t of m.targets)planes.set(t.mask,pngAlpha(await readFile(new URL(t.mask,dir))));
-test('canonical geometry and actual PNG alpha: 15 control points',()=>{
-  const pick=makePicker(m,planes),pts=[[742,419,'hero'],[350,306,'art'],[310,540,'method'],[1095,285,'tools'],[1163,502,'film'],[1493,388,'register'],[1437,631,'receipt'],[801,766,'cta'],[15,30,null],[1550,70,null],[380,595,null],[1060,576,null],[-1,0,null],[1672,20,null],[0,941,null]];
+test('canonical geometry and actual PNG alpha: 19 control points',()=>{
+  const pick=makePicker(m,planes),pts=[[742,419,'hero'],[350,306,'art'],[310,540,'method'],[1095,285,'tools'],[1163,502,'film'],[1493,388,'register'],[1437,631,'receipt'],[1315,835,'compass'],[801,766,null],[1245,799,null],[1210,796,null],[1383,873,null],[15,30,null],[1550,70,null],[380,595,null],[1060,576,null],[-1,0,null],[1672,20,null],[0,941,null]];
   for(const[x,y,k]of pts)assert.equal(pick({x,y})?.id??null,k,x+','+y);
 });
 test('scaling preserves master coordinates and rejects letterbox',()=>{
@@ -49,4 +49,9 @@ test('primitive layout: no draft raster; exact active bounds, outlines and z',as
  for(const t of m.targets){const o=g.objects.find(o=>o.id===t.id),l=m.layers.find(l=>l.id==='layer-'+t.id);assert.deepEqual(t.bounds,o.visibleBounds);assert.deepEqual(l.bounds,o.geometryBounds);assert.deepEqual(l.primitive[0].points,o.outline);assert.equal(l.z,t.z);}
  const front=m.layers.find(l=>l.id==='layer-rack-front');assert.equal(front.z,35);
  assert.deepEqual(front.primitive.slice(0,g.occlusion.railStrokes.length).map(p=>[p.points,p.width]),g.occlusion.railStrokes);
+});
+
+test('compass replaces plaque and has isolated alpha without cord or halo',()=>{
+ const c=m.targets.find(t=>t.id==='compass');assert.deepEqual(c.bounds,[1245,799,139,76]);assert.deepEqual(c.maskBounds,c.bounds);assert.equal(c.action,'card');assert.ok(!m.targets.some(t=>t.id==='cta'));assert.ok(!m.layers.some(l=>l.id==='layer-cta'));assert.equal(m.overlayLabels.length,0);
+ const pick=makePicker(m,planes);assert.equal(pick({x:1315,y:835}).id,'compass');assert.equal(pick({x:801,y:766}),null);assert.equal(pick({x:1210,y:796}),null);assert.equal(pick({x:1245,y:799}),null);
 });

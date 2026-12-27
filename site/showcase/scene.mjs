@@ -20,6 +20,23 @@ async function prepare(){
 }
 const ordered=[...manifest.layers].sort((a,b)=>a.z-b.z);
 let pick=()=>null,hover=null,frame=0,debug=false;
+const compass=manifest.targets.find(t=>t.id==='compass');
+const coarse=matchMedia('(hover: none)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let glow=0,activated=false,lastTime=0;
+function drawCompass(l){
+  const [x,y]=compass.anchor;
+  // Glow decorates the surface only; it never changes the independent alpha hit mask.
+  ctx.save();ctx.translate(x,y);ctx.scale(1,.65);
+  const halo=ctx.createRadialGradient(0,0,12,0,0,98);
+  halo.addColorStop(0,'rgba(244,183,92,'+(0.14+glow*.17)+')');
+  halo.addColorStop(1,'rgba(244,183,92,0)');
+  ctx.fillStyle=halo;ctx.fillRect(-98,-98,196,196);ctx.restore();
+  for(const p of l.primitive.slice(0,-1))drawPrimitive(p);
+  ctx.save();ctx.shadowColor='#ffcb7e';ctx.shadowBlur=(7+glow*16)*canvas.width/W;
+  drawPrimitive({...l.primitive.at(-1),fill:glow>.65?'#ffe1a4':'#e2b66b'});ctx.restore();
+}
+function setHover(item){const changed=hover?.id!==item?.id;hover=item;showTip(hover);if(changed)schedule();}
+
 function drawPrimitive(p){
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=p.width||1;ctx.beginPath();
   if(p.kind==='rect')ctx.rect(...p.rect);
@@ -41,16 +58,22 @@ function render(){
   const r=contain(stage.clientWidth,stage.clientHeight,W,H);
   canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+  const pw=Math.max(1,Math.round(r.width*dpr)),ph=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);
-  for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else for(const p of l.primitive)drawPrimitive(p);}
+  for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-compass')drawCompass(l);else for(const p of l.primitive)drawPrimitive(p);}
   if(!debug)for(const t of manifest.overlayLabels||[])label(t.text,...t.anchor,t.size,t.color);
   if(debug)guides();
-  if(hover)showTip(hover);
+  showTip(hover);
 }
-function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()});}
+function schedule(){if(!frame)frame=requestAnimationFrame(now=>{
+  frame=0;const desired=activated?1.6:hover?.id==='compass'?1:0;
+  const dt=lastTime?Math.min(now-lastTime,40):16;lastTime=now;
+  glow=reduced.matches?desired:glow+(desired-glow)*(1-Math.exp(-dt/70));
+  if(Math.abs(desired-glow)<.01)glow=desired;
+  render();if(glow!==desired)schedule();else lastTime=0;
+});}
 function showTip(item){
-  const tip=$('tooltip');if(!item){tip.hidden=true;canvas.style.cursor='default';return;}
+  const tip=$('tooltip');if(!item&&coarse.matches&&!debug)item=compass;if(!item){tip.hidden=true;canvas.style.cursor='default';return;}
   const r=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect();
   const [x,y]=item.anchor||[W/2,H/2];
   tip.textContent=item.label;tip.style.left=(r.left-sr.left+x/W*r.width)+'px';tip.style.top=(r.top-sr.top+y/H*r.height)+'px';tip.hidden=false;canvas.style.cursor='pointer';
@@ -58,11 +81,11 @@ function showTip(item){
 function hit(e){return pick(scenePoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),W,H));}
 function open(target){
   if(!target)return;
-  if(target.action==='card'){location.href='../index.html';return;}
+  if(target.action==='card'){if(target.id==='compass'&&!reduced.matches){if(activated)return;activated=true;schedule();setTimeout(()=>location.href='../index.html',180);}else location.href='../index.html';return;}
   $('detail-title').textContent=target.label;$('detail').showModal();
 }
-canvas.addEventListener('pointermove',e=>{hover=hit(e);showTip(hover);const p=scenePoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),W,H);status.textContent=(p?'X '+Math.floor(p.x)+' · Y '+Math.floor(p.y)+' · ':'')+(hover?hover.label+' · α '+hover.alpha:'Фон / перекрытие');});
-canvas.addEventListener('pointerleave',()=>{hover=null;showTip(null);status.textContent='Альфа-каналы загружены';});
+canvas.addEventListener('pointermove',e=>{setHover(hit(e));const p=scenePoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),W,H);status.textContent=(p?'X '+Math.floor(p.x)+' · Y '+Math.floor(p.y)+' · ':'')+(hover?hover.label+' · α '+hover.alpha:'Фон / перекрытие');});
+canvas.addEventListener('pointerleave',()=>{setHover(null);status.textContent='Альфа-каналы загружены';});
 let down=null;
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.pointerId]});
 canvas.addEventListener('pointerup',e=>{if(down&&down[2]===e.pointerId&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8)open(hit(e));down=null;});
@@ -72,6 +95,6 @@ $('debug').onclick=()=>{debug=!debug;$('debug').setAttribute('aria-pressed',Stri
 try{
   await prepare();pick=makePicker(manifest,planes);
   const actions=new Set();
-  for(const t of manifest.targets){if(actions.has(t.action))continue;actions.add(t.action);const b=document.createElement('button');b.textContent=t.label;b.onfocus=()=>{hover=t;showTip(t)};b.onblur=()=>{hover=null;showTip(null)};b.onclick=()=>open(t);$('keys').append(b);}
+  for(const t of manifest.targets){if(actions.has(t.action)&&t.id!=='compass')continue;actions.add(t.action);const b=document.createElement('button');b.textContent=t.label;b.onfocus=()=>setHover(t);b.onblur=()=>setHover(null);b.onclick=()=>open(t);$('keys').append(b);}
   new ResizeObserver(schedule).observe(stage);render();status.textContent='1672 × 941 · примитивы · черновые альфа-маски';
 }catch(e){status.textContent=e.message;console.error(e);}
