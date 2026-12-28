@@ -176,7 +176,7 @@ async function change(fn,enter){
   if(current==='film')movie.play().catch(()=>{});
  }else $(current).focus({preventScroll:true})
 }
-import {notes,bindFigures} from './folio.mjs?v=13.2';
+import {notes,bindFigures} from './folio.mjs?v=18';
 bindFigures(main);
 const book=document.createElement('iframe'),movie=document.createElement('video');
 room.inert=true;room.setAttribute('aria-hidden','true');
