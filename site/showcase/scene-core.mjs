@@ -56,9 +56,17 @@ export function validateManifest(m){
 
 // FIRE-005: safe area in CSS pixels, with device inset; immutable master.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// FIRE-007: one shared geometry for the permanent question and scene camera.
+export function headlineLayout(w,h,device={}){
+ const compact=w<600,lines=compact?['А какой подвиг','вы мечтаете совершить','в новом году?']:['А какой подвиг вы мечтаете','совершить в новом году?'];
+ const font=compact?clamp(Math.min(w*.057,h*.065),16,25):clamp(Math.min(w*.038,h*.037),18,36);
+ const lineHeight=font*1.08,top=(device.top||0)+clamp(h*.019,10,26);
+ const height=lineHeight*lines.length,gap=clamp(h*.023,12,25);
+ return {lines,font,lineHeight,top,height,end:Math.ceil(top+height+gap)};
+}
 export function safeRect(w,h,device={}){
  const compact=w<900||h<500,mx=compact?clamp(w*.045,16,28):clamp(w*.038,28,64),my=compact?clamp(h*.045,16,28):clamp(h*.045,24,56);
- const left=mx+(device.left||0),right=w-mx-(device.right||0),top=my+(device.top||0),bottom=h-my-(device.bottom||0);
+ const left=mx+(device.left||0),right=w-mx-(device.right||0),top=Math.max(my+(device.top||0),headlineLayout(w,h,device).end),bottom=h-Math.max(my,compact?24:36)-(device.bottom||0);
  return {left,top,right,bottom,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};
 }
 function range(min,max){return min<=max?[min,max]:[(min+max)/2,(min+max)/2];}
