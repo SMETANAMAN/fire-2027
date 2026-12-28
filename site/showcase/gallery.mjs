@@ -116,7 +116,7 @@ const objects=[
 let busy=false,current,spread=false;
 function fit(){
  const w=rail.clientWidth,h=rail.clientHeight;
- const scale=Math.min(h/941,Math.max(w/1672,Math.min(h/941,w/470)));
+ const scale=w>=900&&h>=500?Math.min(w/1672,h/941):Math.min(h/941,Math.max(w/1672,Math.min(h/941,w/470)));
  map.style.width=1672*scale+'px';map.style.height=941*scale+'px';
  rail.scrollLeft=687*scale-w/2;$('pan-hint').hidden=rail.scrollWidth<=w+2;
 }
