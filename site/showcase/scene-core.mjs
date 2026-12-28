@@ -76,7 +76,22 @@ export function projectedBounds(t,c){const [x,y,w,h]=t.bounds;return {left:(x-c.
 export function targetFits(t,c){const a=projectedBounds(t,c),s=c.safe,e=.01;return a.left>=s.left-e&&a.top>=s.top-e&&a.right<=s.right+e&&a.bottom<=s.bottom+e;}
 export function focusTarget(t,c){if(targetFits(t,c))return c;const [x,y,w,h]=t.bounds,s=c.safe;return clampCamera({...c,x:x+w/2-(s.left+s.right)/2/c.scale,y:y+h/2-(s.top+s.bottom)/2/c.scale});}
 export function safePoint(x,y,s){return x>=s.left&&x<=s.right&&y>=s.top&&y<=s.bottom;}
-export function cameraPoint(clientX,clientY,rect,camera,W=1672,H=941){
+export function cameraPoint(clientX,clientY,rect,camera,W=1672,H=941,allowRightBleed=false){
  if(rect.width<=0||rect.height<=0||clientX<rect.left||clientY<rect.top||clientX>=rect.left+rect.width||clientY>=rect.top+rect.height)return null;
- const x=camera.x+(clientX-rect.left)*camera.width/rect.width,y=camera.y+(clientY-rect.top)*camera.height/rect.height;return x>=0&&y>=0&&x<W&&y<H?{x,y}:null;
+ const x=camera.x+(clientX-rect.left)*camera.width/rect.width,y=camera.y+(clientY-rect.top)*camera.height/rect.height;return x>=0&&y>=0&&(allowRightBleed||x<W)&&y<H?{x,y}:null;
+}
+
+// FIRE-006: the register is a compositional edge crop, not a freestanding prop.
+// Preserve the canonical body, extend the open right contour beyond the viewport.
+export function registerBleed(points,camera,W=1672){
+ const edge=Math.max(W,camera.x+camera.width)+4;
+ return points.flatMap(([x,y],i)=>x===W?(i===0?[[edge,y],[x,y]]:i===points.length-1?[[x,y],[edge,y]]:[[x,y]]):[[x,y]]);
+}
+// Only the register's own edge alpha continues into the bleed; no other target
+// owns the overscan. The caller retains the safe-area gate.
+export function pickWithRegisterBleed(pick,point,W=1672){
+ if(!point)return null;
+ if(point.x<W)return pick(point);
+ const candidate=pick({x:W-.5,y:point.y});
+ return candidate?.id==='register'?candidate:null;
 }
