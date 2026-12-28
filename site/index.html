@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
-<meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><style>
+<meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="fire-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:type" content="website"><style>
 @font-face{font-family:Hand;src:url(font.ttf)}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:#000}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
 [hidden]{display:none!important}h1{position:fixed;z-index:2;inset:0 0 auto;margin:0;padding:1.7dvh 12px;font:normal clamp(20px,3.5dvh,42px)/1.13 Georgia;text-shadow:0 1px 6px #000;pointer-events:none;text-wrap:balance}
@@ -269,7 +269,13 @@ html,body{background:#000}body:before,body:after,#film,#air{display:none!importa
 body:has(#intro[hidden]) h1,#eye{display:none!important}
 body:has(#intro[hidden]){--baseline:calc(100dvh - max(42px,calc(env(safe-area-inset-bottom) + 38px)))}
 #controls #edit textarea,#controls #edit input{left:var(--pen-x,50%);width:calc(var(--sheet)*.69);transform:translate(-50%,-50%)}
-</style>
+#sample{border:1px solid #8c673f;border-radius:3px;color:#f4dfbd;max-height:90dvh;overflow:auto;font:18px/1.25 Book,Georgia}
+ #sample img{height:auto}#sample p{white-space:pre-line;margin:10px 0;user-select:text}
+ #sample p a{display:inline;background:none;color:#ffce88;text-decoration:underline;padding:0;font:inherit;height:auto;box-shadow:none}
+ #sample p a:after{display:none}#sample>button,#sample>a{display:flex;width:100%;justify-content:center;align-items:center;font:17px Book,Georgia;margin-top:5px;min-height:38px;height:auto;padding:8px}
+ #result #project{white-space:nowrap}
+ @media(max-width:500px){#result:has(#project:not([hidden]))>*{font-size:clamp(13px,4vw,17px);padding:0 6px;white-space:nowrap}}
+ </style>
 <section id=intro hidden><canvas id=wash></canvas><div id=verse aria-hidden=true></div><video muted playsinline preload=none></video><img id=logo src="logo.svg" alt="Школа Дела"><div class=row id=tools><button id=sound aria-label="Включить звук" title="Включить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M3 12H9L17 5V27L9 20H3Z"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="off" d="M21 12L29 20M29 12L21 20"/><path class="on" d="M21 11Q26 16 21 21M25 7Q34 16 25 25"/></g></svg></button><button id=skip>Пропустить</button></div><button id=advance>К открытке</button></section>
 <div id=error role=status></div>
 <h1>А какой подвиг вы мечтаете совершить в новом году?</h1>
@@ -277,10 +283,10 @@ body:has(#intro[hidden]){--baseline:calc(100dvh - max(42px,calc(env(safe-area-in
 <div id=cue hidden aria-hidden="true"><svg viewBox="0 0 110 36" fill="none"><path d="M9 18Q50 13 96 18M20 10L9 18 20 24" stroke="#ffefd2" stroke-width="2.45" stroke-linecap="round"/><circle cx="95" cy="18" r="5" fill="#ffe9bb"/></svg></div>
 <div id=opened class=row hidden><button id=writeBtn class=primary><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M2 30Q13 13 26 5Q13 15 4 30ZM8 21Q10 4 31 1Q30 9 24 14L19 15L22 16Q19 20 11 21L27 5Q18 9 8 21"/></svg>Написать о мечте</button></div>
 <div id=edit hidden><textarea maxlength=180 rows=2 aria-label="Твоя мечта" placeholder="Ваша мечта…"></textarea><input maxlength=33 placeholder="@ник в Telegram · по желанию" aria-label="Подпись"><div id=notice role=status></div><div class=row><button id=cancel>Отмена</button><button id=view class=primary disabled>Готово</button></div></div>
-<div id=result class=row hidden><a class=primary id=telegram aria-label="Поделиться в Telegram" target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 2 10.5q-1 .5 0 1l5 1.6L18 6.5l-8.2 8.2 7.4 5.4q1.1.7 1.5-.7L22 4q.2-1.4-1-1"/></svg><span>Поделиться в </span>Telegram</a><button id=back aria-label="Изменить"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M2 30Q13 13 26 5Q13 15 4 30ZM8 21Q10 4 31 1Q30 9 24 14L19 15L22 16Q19 20 11 21L27 5Q18 9 8 21"/></svg>Изменить</button><button id=create>Создать свою открытку</button></div>
+<div id=result class=row hidden><a class=primary id=telegram aria-label="Поделиться в Telegram" target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 2 10.5q-1 .5 0 1l5 1.6L18 6.5l-8.2 8.2 7.4 5.4q1.1.7 1.5-.7L22 4q.2-1.4-1-1"/></svg><span>Поделиться в </span>Telegram</a><button id=back aria-label="Изменить"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M2 30Q13 13 26 5Q13 15 4 30ZM8 21Q10 4 31 1Q30 9 24 14L19 15L22 16Q19 20 11 21L27 5Q18 9 8 21"/></svg>Изменить</button><a hidden id=project href="showcase/">О проекте</a><button id=create>Создать свою открытку</button></div>
 <div id=status role=status></div></div>
 <dialog><canvas id=zoomed width=1280 height=1811></canvas><button onclick="this.closest('dialog').close()">Закрыть</button></dialog>
-<dialog id=sample><img src="share.jpg" alt="Год Огня"><p></p><small>Это локальный предпросмотр. Для отправки ссылки откройте опубликованную версию открытки.</small><button onclick="this.closest('dialog').close()">Закрыть</button></dialog><button hidden id=zoom></button><button hidden id=replay></button>
+<dialog id=sample aria-label="Поделиться открыткой"><img src="fire-preview.jpg" alt="Год Огня" width="1200" height="675"><p></p><small role=status></small><button id=copyText>Скопировать подпись</button><a href="fire-preview.jpg" download="Fire-2027.jpg">Сохранить изображение</a><button hidden id=sendFile>Отправить фото с текстом</button><a id=directTG target=_blank rel="noopener noreferrer">Telegram · отправить ссылку</a><button id=dismissShare>Закрыть</button></dialog><button hidden id=zoom></button><button hidden id=replay></button>
 <script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
@@ -775,21 +781,49 @@ function receive(data){
  let a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(data.slice(3).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))));
  if(!Array.isArray(a)||a.length!==2||a.some(x=>typeof x!=='string')||a[0].length>180||!nickOK(a[1]))throw Error();
  msg.value=a[0];nick.value=a[1];validate();if(!valid)throw Error();
- $('#create').hidden=false;$('#back').hidden=true;target=1;finish();old='';write()
+ $('#telegram').hidden=true;$('#project').hidden=false;$('#create').hidden=false;$('#back').hidden=true;target=1;finish();old='';write()
 }
-$('#create').onclick=()=>{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);msg.value=nick.value=old='';write();$('#back').hidden=false;$('#create').hidden=true;preview=false;editor()};
+$('#create').onclick=()=>{$('#telegram').hidden=false;$('#project').hidden=true;if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);msg.value=nick.value=old='';write();$('#back').hidden=false;$('#create').hidden=true;preview=false;editor()};
 $('#create').hidden=true;
 const template='Какой подвиг вы мечтаете совершить в новом году?\n\nМоя мечта — на этой открытке. Откройте её и напишите свою.';
+const shareBox=$('#sample'),caption=$('#sample p'),feedback=$('#sample small');
+let photo;
 function telegram(){
  const btn=$('#telegram'),u=link();
- btn.removeAttribute('href');
- if(u)btn.href='https://t.me/share/url?'+new URLSearchParams({url:u,text:template});
- else btn.href='#preview'
+ btn.href=u?'https://t.me/share/url?'+new URLSearchParams({url:u,text:template}):'#preview';
+ $('#directTG').href=btn.href;
+ const [before,after]=template.split('на этой открытке'),anchor=document.createElement('a');
+ anchor.href=u;anchor.textContent='на этой открытке';caption.replaceChildren(before,anchor,after);
 }
-$('#telegram').onclick=e=>{
- if(!web||!link()){e.preventDefault();$('#sample').showModal()}
+$('#telegram').onclick=async e=>{
+ e.preventDefault();
+ if(!web||!link()){statusBox.textContent='Не удалось создать ссылку';return}
+ telegram();shareBox.showModal();feedback.textContent='Скопируйте подпись и вставьте её в Telegram при отправке изображения.';
+ if(!navigator.canShare||!navigator.share)return;
+ try{
+  if(!photo){
+   const r=await fetch('fire-preview.jpg');if(!r.ok)throw Error();
+   photo=new File([await r.blob()],'Fire-2027.jpg',{type:'image/jpeg'})
+  }
+  $('#sendFile').hidden=!navigator.canShare({files:[photo],text:template+'\n'+link()})
+ }catch{$('#sendFile').hidden=true}
 };
-$('#sample p').textContent=template;
+$('#sendFile').onclick=async()=>{
+ try{await navigator.share({files:[photo],text:template+'\n'+link()})}
+ catch(e){if(e.name!=='AbortError')feedback.textContent='Сохраните изображение и прикрепите его в Telegram вручную.'}
+};
+$('#copyText').onclick=async()=>{
+ const plain=template+'\n'+link();
+ try{
+  const html='<div>'+caption.innerHTML.replaceAll('\n','<br>')+'</div>';
+  await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+  feedback.textContent='Скопировано. После вставки проверьте ссылку — некоторые приложения выносят её в конец текста.'
+ }catch{
+  try{await navigator.clipboard.writeText(plain);feedback.textContent='Скопирован текст со ссылкой в конце.'}
+  catch{const range=document.createRange();range.selectNodeContents(caption);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);feedback.textContent='Скопируйте выделенную подпись вручную.'}
+ }
+};
+$('#dismissShare').onclick=()=>shareBox.close();
 function save(blob,name){if(!blob||!blob.size){statusBox.textContent='Не удалось сохранить файл';return}
  const d=document.createElement('a'),url=URL.createObjectURL(blob);d.href=url;d.download=name;document.body.append(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}

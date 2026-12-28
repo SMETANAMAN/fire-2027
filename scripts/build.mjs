@@ -14,8 +14,8 @@ await cp(site, out, { recursive:true, filter:p=>relative(site,p).split('/').ever
 const index = join(out,'index.html');
 let html = await readFile(index, 'utf8');
 if (base) {
-  if (!html.includes('content="share.jpg"')) throw new Error('Expected v0.6 share image placeholder is missing; update build contract');
-  html = html.replace('content="share.jpg"', 'content="' + new URL('share.jpg',base).href + '"');
+  if (!html.includes('content="fire-preview.jpg"')) throw new Error('Expected v0.6 share image placeholder is missing; update build contract');
+  html = html.replace('content="fire-preview.jpg"', 'content="' + new URL('fire-preview.jpg',base).href + '"');
   await writeFile(index, html);
 }
 await writeFile(join(out,'.nojekyll'),'');
