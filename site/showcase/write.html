@@ -1,7 +1,7 @@
 <!doctype html><html lang=ru><base href="../"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
 <meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><style>
 @font-face{font-family:Hand;src:url(font.ttf)}
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:radial-gradient(ellipse,#2a120620,#100807b8),url(desk.jpg) center/cover;opacity:.78}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:#000}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
 [hidden]{display:none!important}h1{position:fixed;z-index:2;inset:0 0 auto;margin:0;padding:1.7dvh 12px;font:normal clamp(20px,3.5dvh,42px)/1.13 Georgia;text-shadow:0 1px 6px #000;pointer-events:none;text-wrap:balance}
 #desk{position:fixed;inset:0;perspective:2400px;touch-action:none;cursor:grab}
 #sheet{width:100%;height:100%;display:block}#desk:active{cursor:grabbing}
@@ -232,7 +232,7 @@ body.quiet:has(#edit:not([hidden])):after{opacity:0}
  #controls #edit textarea{height:46px;padding:3px 8px}
  #controls #edit input{height:29px;margin:0}
 }
-body:before{opacity:1;background:radial-gradient(ellipse at 42% 45%,#32150a08,#170a0473 73%,#100601c7),url(desk.jpg) center/cover}
+body:before{background:#000}
 #intro:not(.story) #tools button{opacity:var(--near,.74);transition:opacity .28s ease-out,background-color .2s}
 #intro:not(.story) #tools button:is(:hover,:focus-visible,:active){opacity:1}
 button,a{background-image:linear-gradient(175deg,#e6ba6b0c,transparent 45%,#1a090d0e)}
@@ -264,7 +264,7 @@ body.quiet #side button{pointer-events:none}
 #advance,#advance:hover,#advance:active{position:absolute;z-index:2;right:4vw;bottom:max(3dvh,env(safe-area-inset-bottom));background:transparent;color:#d0c7b5;box-shadow:none;opacity:1;transition:none;animation:none;transform:none;scale:1;font:19px Book,Georgia,serif;min-height:44px;text-shadow:0 1px 5px #000}
 #advance:before,#advance:after{display:none}
 #cue{top:calc(50% + var(--sheet)*.46 + 3.1dvh)}
-</style>
+html,body{background:#000}body:before,body:after,#film,#air{display:none!important}</style>
 <section id=intro hidden><canvas id=wash></canvas><div id=verse aria-hidden=true></div><video muted playsinline preload=none></video><img id=logo src="logo.svg" alt="Школа Дела"><div class=row id=tools><button id=sound aria-label="Включить звук" title="Включить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M3 12H9L17 5V27L9 20H3Z"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="off" d="M21 12L29 20M29 12L21 20"/><path class="on" d="M21 11Q26 16 21 21M25 7Q34 16 25 25"/></g></svg></button><button id=skip>Пропустить</button></div><button id=advance>К открытке</button></section>
 <div id=error role=status></div>
 <h1>А какой подвиг вы мечтаете совершить в новом году?</h1>
@@ -900,7 +900,7 @@ function stage(ms){
  if(ms>=4190)reveal(-.22+1.34*smooth((ms-4190)/1630));
 }
 let atmosphereStarted=false;
-function startAtmosphere(){if(!atmosphereStarted){atmosphereStarted=true;requestAnimationFrame(atmosphere)}}
+function startAtmosphere(){}
 function finishStory(){
  startAtmosphere();
  v.pause();v.muted=true;v.muted=true;
@@ -957,11 +957,24 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!editing)parent.postMessage('fire-return',location.origin)
 });
 draw(0);
-Promise.all([front.decode(),inside.decode(),document.fonts.load('98px Hand')]).then(()=>{
+Promise.all([front.decode(),inside.decode(),document.fonts.load('98px Hand'),document.fonts.load('24px Book'),document.fonts.load('700 24px Book')]).then(()=>{
  ready=true;try{makePaper()}catch(err){console.warn(err)}scene();validate();
- if(window.name==='dream'){target=1;editor()}
- else{document.body.classList.add('arrive');draw(0)}
- if(data)try{receive(data)}catch{msg.value=nick.value='';write();$('#error').textContent='Ссылка повреждена. Можно создать свою открытку.'}
-}).catch(()=>$('#error').textContent='Не удалось открыть иллюстрации или шрифт. Обновите страницу.');
+ window.prepareCard=mode=>{
+  cancelAnimationFrame(frame);cancelAnimationFrame(anim);cancelAnimationFrame(focusFrame);
+  cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;
+  document.querySelector('dialog[open]')?.close();
+  document.activeElement?.blur();quiet=false;document.body.classList.remove('quiet');
+  preview=false;editing=mode==='compass';hasOpened=false;target=focusLevel=focusGoal=+editing;
+  snap=[msg.value,nick.value];lastLayout='';statusBox.textContent='';
+  validate();if(editing)paint();else{ctx.clearRect(0,0,1280,1811);inkChanged=true}
+  draw(target);scene();
+  $('#cue').hidden=true;
+ };
+ window.activateCard=()=>{
+  if(editing)msg.focus({preventScroll:true});else $('#cue').hidden=false;
+ };
+ prepareCard('compass');prepareCard('hero');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>parent.postMessage('card-ready',location.origin)));
+}).catch(()=>parent.postMessage('card-error',location.origin));
 window.onhashchange=()=>location.reload()
 </script></html>

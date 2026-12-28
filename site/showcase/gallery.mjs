@@ -33,7 +33,7 @@ function reveal(progress){
  const q=-.22+1.34*progress,a=colour.data;
  for(let i=0;i<field.length;i++){
   const d=q-field[i],k=i*4,bleed=1-smooth((d+.19)/.36),pigment=Math.max(0,1-Math.abs(d+.035)*5.4);
-  a[k]=8+pigment*39;a[k+1]=6+pigment*26;a[k+2]=5+pigment*21;a[k+3]=255*bleed;
+  a[k]=pigment*47;a[k+1]=pigment*32;a[k+2]=pigment*26;a[k+3]=255*bleed;
  }
  wc.putImageData(colour,0,0);
 }
@@ -67,7 +67,13 @@ function apply(state){
  cover.style.background='transparent';reveal(1-state.black);hint.style.opacity=String(.52*state.black*(1-move));
  seal.style.opacity=String(state.seal);seal.style.top=(layout.top+layout.height/2+rise-layout.height*zoom/2-Math.min(36,stage.clientHeight*.065))+'px';
 }
+let loaded=false,pending=false;
+function awaitReady(){
+ if(loaded)return false;
+ pending=true;hint.textContent='Загружаем открытку…';hint.style.opacity='1';cover.style.background='black';return true
+}
 function finish(){
+ if(awaitReady())return;
  if(finished)return;finished=true;cancelAnimationFrame(frame);
  dimensions();apply({move:1,black:0,seal:0,letters:Infinity});
  cover.hidden=seal.hidden=hint.hidden=true;field=colour=null;wash.width=wash.height=1;
@@ -76,6 +82,7 @@ function finish(){
 }
 function tick(now){
  if(finished||skipping)return;
+ if(now-start>=3130&&!loaded){awaitReady();return}
  const t=now-start,move=smooth((t-2330)/950),black=1-smooth((t-3140)/1630);
  apply({move,black,seal:smooth((t-40)/600)*(1-smooth((t-2050)/540)),letters:t});
  // The top gradient is behind the opaque cover, so it emerges with the scene.
@@ -83,6 +90,7 @@ function tick(now){
 }
 function begin(){if(started||finished||skipping)return;started=true;dimensions();start=performance.now();tick(start);}
 function skip(){
+ if(!loaded){skipping=true;cancelAnimationFrame(frame);awaitReady();return}
  if(finished||skipping)return;
  if(motion.matches){finish();return;}
  skipping=true;cancelAnimationFrame(frame);const from={...last},now=performance.now();
@@ -131,19 +139,41 @@ for(const [id,label,d] of objects){
  el.onpointermove=e=>{if(e.pointerType==='touch')return;tip.textContent=label;tip.hidden=false;tip.style.left=Math.max(120,Math.min(innerWidth-120,e.clientX))+'px';tip.style.top=e.clientY-14+'px'};
  el.onpointerleave=()=>tip.hidden=true;
 }
-function change(fn){
- if(busy)return;tip.hidden=true;
- if(motion.matches){fn();return}
- busy=true;prepareWash();cover.hidden=false;cover.disabled=true;document.body.classList.add('switching');reveal(1);
- let start=performance.now(),done=false;
- function run(now){
- const t=Math.max(0,(now-start)/520);
- if(t>=1&&!done){reveal(0);fn();done=true;start=now;requestAnimationFrame(run);return}
- reveal(done?Math.min(t,1):1-t);
- if(done&&t>=1){cover.hidden=true;document.body.classList.remove('switching');busy=false;return}
- requestAnimationFrame(run)
+async function change(fn,enter){
+ if(busy)return;
+ busy=true;tip.hidden=true;room.inert=stage.inert=true;
+ const animate=!motion.matches;
+ if(animate){
+  prepareWash();cover.hidden=false;cover.disabled=true;document.body.classList.add('switching');
+  await new Promise(resolve=>{
+   const then=performance.now();
+   function paint(t){
+    const k=Math.min(1,Math.max(0,(t-then)/500));reveal(1-k);
+    if(k===1)resolve();else requestAnimationFrame(paint)
+   }
+   requestAnimationFrame(paint)
+  });
  }
- requestAnimationFrame(run)
+ fn();
+ if(animate && enter){
+  const rise=main.animate([{transform:'translate3d(0,101%,0)'},{transform:'translate3d(0,0,0)'}],{duration:640,easing:'cubic-bezier(.19,.74,.24,1)'});
+  const arrow=$('home').animate([{opacity:0},{opacity:1}],{duration:180,delay:460,fill:'backwards'});
+  cover.hidden=true;document.body.classList.remove('switching');
+  await Promise.all([rise.finished,arrow.finished]);
+ }else if(animate){
+  await new Promise(resolve=>{
+   const then=performance.now();
+   function open(t){let k=Math.min(1,Math.max(0,(t-then)/540));reveal(k);if(k===1)resolve();else requestAnimationFrame(open)}
+   requestAnimationFrame(open)
+  })
+ }
+ cover.hidden=true;document.body.classList.remove('switching');busy=false;
+ room.inert=!enter;stage.inert=enter;
+ if(enter){
+  $('home').focus({preventScroll:true});
+  if(!book.hidden)book.contentWindow.activateCard();
+  if(current==='film')movie.play().catch(()=>{});
+ }else $(current).focus({preventScroll:true})
 }
 const notes={
  art:'Странник встречает Огненную Козу у каменного монумента. Вся её фигура не уместилась бы в кадре. Рядом с огромной головой Хранителя человек кажется крошечным. Так в открытке показан масштаб мечты. На развороте взгляд возвращается к самому путнику и мосту, который он уже прошёл.',
@@ -151,41 +181,57 @@ const notes={
  tools:'Эскизы и композиционные референсы задавали положение героев. Для иллюстраций использовалась генерация изображений, для обработки фактуры — Photopea. В браузере SVG задаёт контуры предметов, а JavaScript и Canvas рисуют акриловые переходы.',
  receipt:'«Год Огня 2027» — авторская новогодняя открытка и интерактивная витрина ШДД. Закрытый формат — А5, разворот — 297 × 210 мм. Путеводная звезда связывает печатную иллюстрацию и электронную версию. Медальон на столе открывает редактор поздравления.'
 };
-// Warm the same URLs the original card uses. Keep decoding off the critical path.
-const artwork=['master.webp','../front.jpg','../in.jpg','../desk.jpg'].map((src,i)=>{
- const img=new Image();img.fetchPriority=i?'low':'high';img.src=src;return img
+const book=document.createElement('iframe'),movie=document.createElement('video');
+room.inert=true;room.setAttribute('aria-hidden','true');
+const master=new Image();master.src='master.webp';
+const prepared=new Promise((resolve,reject)=>{
+ addEventListener('message',e=>{
+  if(e.source!==book.contentWindow||e.origin!==location.origin)return;
+  if(e.data==='card-ready')resolve();
+  if(e.data==='card-error')reject(Error('card'));
+  if(e.data==='fire-return')back()
+ });
+ book.title='Открытка';book.src='write.html?v=11';main.append(book);
+ book.onerror=reject
 });
-const movie=document.createElement('video');
-movie.controls=true;movie.playsInline=true;
-movie.preload=navigator.connection?.saveData?'none':'metadata';
-movie.src='../intro.mp4';
-const cardURL='write.html?v=10';
-fetch(cardURL,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});
-Promise.allSettled(artwork.map(img=>img.decode()));
-addEventListener('message',e=>{
- if(e.origin===location.origin&&e.source===main.querySelector('iframe')?.contentWindow&&e.data==='fire-return')back()
+movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
+movie.src='../intro.mp4';movie.onended=back;main.append(movie);
+const pages={};
+for(const [id,body] of Object.entries(notes)){
+ const a=document.createElement('article'),h=document.createElement('h2');
+ h.textContent=$(id).getAttribute('aria-label');a.append(h,body);a.hidden=true;pages[id]=a;main.append(a)
+}
+const filmReady=new Promise(resolve=>{
+ if(movie.readyState>=2)return resolve();
+ movie.addEventListener('loadeddata',resolve,{once:true});movie.addEventListener('error',resolve,{once:true});
+ setTimeout(resolve,4500)
+});
+Promise.all([master.decode(),prepared,filmReady,document.fonts.ready]).then(()=>{
+ loaded=true;
+ if(!pending)return;
+ if(skipping||motion.matches)finish();
+ else{hint.textContent='Нажмите, чтобы пропустить';start=performance.now()-3130;frame=requestAnimationFrame(tick)}
+}).catch(()=>{
+ hint.textContent='Ошибка загрузки. Нажмите для повтора';hint.style.opacity='1';hint.hidden=false;
+ cover.onclick=()=>location.reload()
 });
 function openRoom(id){
  if(!finished||busy||!room.hidden)return;
  current=id;
- const video=id==='film'?movie:null;
- if(video){video.currentTime=0;video.play().catch(()=>{})}
+ if(id==='film')movie.currentTime=0;
  change(()=>{
- stage.inert=true;room.hidden=false;
- if(id==='hero'||id==='compass'){
-  const f=document.createElement('iframe');
-  f.title=id==='hero'?'Перелистнуть открытку':'Создать открытку';
-  f.name=id==='hero'?'reader':'dream';f.src=cardURL;main.replaceChildren(f)
- }
- else if(video){main.replaceChildren(video);video.onended=back}
- else{const a=document.createElement('article'),h=document.createElement('h2');h.textContent=$(id).getAttribute('aria-label');a.append(h,notes[id]);main.replaceChildren(a)}
- $('home').focus()
- })
+  for(const item of main.children)item.hidden=true;
+  if(id==='hero'||id==='compass'){
+   book.hidden=false;book.contentWindow.prepareCard(id)
+  }else if(id==='film')movie.hidden=false;
+  else pages[id].hidden=false;
+  room.hidden=false;room.removeAttribute('aria-hidden')
+ },true)
 }
 function back(){
  if(room.hidden||busy)return;
- main.querySelector('video')?.pause();
- change(()=>{main.replaceChildren();room.hidden=true;stage.inert=false;$(current).focus({preventScroll:true})})
+ movie.pause();
+ change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true')},false)
 }
 $('home').onclick=back;
 addEventListener('keydown',e=>{if(!finished)return;if(e.key==='Escape')back();if(room.hidden&&e.key==='g')document.body.classList.toggle('debug');if(room.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))rail.scrollLeft+=e.key==='ArrowRight'?120:-120})

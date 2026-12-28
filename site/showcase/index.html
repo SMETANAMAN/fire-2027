@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" href="master.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="gallery.mjs?v=10">
+<link rel="modulepreload" href="gallery.mjs?v=11">
 <link rel="preload" href="../font.ttf" as="font" crossorigin>
 <link rel="preload" href="../bold.ttf" as="font" crossorigin>
 <title>Год Огня — Витрина</title><link rel="preload" href="../serif.ttf" as="font" type="font/ttf" crossorigin>
@@ -38,7 +38,7 @@ body.entering #debug,body.entering #debug-info,body.entering #status,body.enteri
 #map path{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;outline:none;transition:fill .14s ease-out,stroke .14s ease-out}
 #map path:active,#map path:focus-visible{fill:#ffdb892b;stroke:#ffe1a6;stroke-width:2}
 body.debug path{fill:#fac35744!important;stroke:gold}
-#room{position:fixed;inset:0;background:radial-gradient(ellipse at center,#362318,#0d0907 85%);z-index:12;display:grid;place-items:center;font:20px/1.5 Book,Georgia,serif}
+#room{position:fixed;inset:0;background:black;z-index:12;display:grid;place-items:center;font:20px/1.5 Book,Georgia,serif}
 #home{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);z-index:2;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:2px;background:#28170f;color:#ebce9f;box-shadow:0 5px 14px #14060054,0 2px 4px #14060033;transition:background .15s,color .15s}
 main{width:100%;height:calc(100dvh - 64px - env(safe-area-inset-top));margin-top:calc(64px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
 #home:hover,#home:focus-visible{background:#492d1d;color:#fff3d8}
@@ -54,5 +54,10 @@ article{width:min(80vw,550px);overflow:auto;padding:20px 0 50px}
 h2{font-weight:400;font-size:clamp(28px,5vw,48px);line-height:1.1;color:#ffd69c}
 #pan-hint{z-index:6}
 body.switching #intro-cover{display:block!important;z-index:20;cursor:wait}
+#room[hidden]{display:grid!important;opacity:0;pointer-events:none;z-index:-1}
+main{position:absolute;inset:0;margin:0;height:100%;background:black}
+main>article,main>video{max-height:calc(100% - 130px)}
+#intro-cover{background:#000}
+body.switching #intro-cover{pointer-events:auto}
 </style>
-<script type="module" src="gallery.mjs?v=10"></script></body></html>
+<script type="module" src="gallery.mjs?v=11"></script></body></html>
