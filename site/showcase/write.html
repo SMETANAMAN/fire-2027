@@ -690,7 +690,7 @@ function fitText(){
  msg.style.setProperty('--text-y',(y-Math.max(0,box/2+20-gap))+'px');
 }
 msg.addEventListener('input',()=>queueMicrotask(fitText));
-function editor(){snap=[msg.value,nick.value];editing=true;draw(1);validate();msg.focus({preventScroll:true})}
+function editor(){snap=[msg.value,nick.value];editing=true;target=1;draw(1);validate();msg.focus({preventScroll:true})}
 $('#writeBtn').onclick=editor;
 $('#cancel').onclick=()=>{[msg.value,nick.value]=snap;editing=false;write();draw(1)};
 window.onresize=()=>draw(p);
@@ -952,10 +952,16 @@ v.addEventListener('timeupdate',()=>{
 });
 const channel='';if(channel){let a=document.createElement('a');a.href=channel;a.textContent='Школа Дела. Дизайн';a.target='_blank';a.rel='noopener noreferrer';document.querySelector('footer').replaceChildren(a)}
 let data=location.hash.slice(1)||JSON.parse($('#payload').textContent);
-startAtmosphere();if(false){try{v.volume=0;volumeControl=v.volume===0;v.volume=1}catch{}intro.hidden=false;v.src='intro.mp4';v.play().catch(beginStory);setTimeout(()=>{if(!story&&!intro.hidden&&v.currentTime===0)beginStory()},5000);later(()=>{if(!colour&&!intro.hidden&&!reduce)makeWash()})}
+startAtmosphere();
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!editing)parent.postMessage('fire-return',location.origin)
+});
 draw(0);
 Promise.all([front.decode(),inside.decode(),document.fonts.load('98px Hand')]).then(()=>{
- ready=true;try{makePaper()}catch(err){console.warn(err)}scene();validate();editor();if(data)try{receive(data)}catch{msg.value=nick.value='';write();$('#error').textContent='Ссылка повреждена. Можно создать свою открытку.'}
+ ready=true;try{makePaper()}catch(err){console.warn(err)}scene();validate();
+ if(window.name==='dream'){target=1;editor()}
+ else{document.body.classList.add('arrive');draw(0)}
+ if(data)try{receive(data)}catch{msg.value=nick.value='';write();$('#error').textContent='Ссылка повреждена. Можно создать свою открытку.'}
 }).catch(()=>$('#error').textContent='Не удалось открыть иллюстрации или шрифт. Обновите страницу.');
 window.onhashchange=()=>location.reload()
 </script></html>

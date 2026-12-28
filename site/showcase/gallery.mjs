@@ -113,7 +113,7 @@ const objects=[
 ['receipt','Паспорт проекта','M1339 479H1495C1443 527 1455 675 1419 809L1256 794C1298 655 1284 536 1339 479Z'],
 ['compass','Создать свою открытку','M1082 801C1082 767 1199 766 1200 798C1204 837 1082 839 1082 801Z']
 ];
-let busy=false,current,spread=false;
+let busy=false,current;
 function fit(){
  const w=rail.clientWidth,h=rail.clientHeight;
  const scale=w>=900&&h>=500?Math.min(w/1672,h/941):Math.min(h/941,Math.max(w/1672,Math.min(h/941,w/470)));
@@ -151,23 +151,33 @@ const notes={
  tools:'Эскизы и композиционные референсы задавали положение героев. Для иллюстраций использовалась генерация изображений, для обработки фактуры — Photopea. В браузере SVG задаёт контуры предметов, а JavaScript и Canvas рисуют акриловые переходы.',
  receipt:'«Год Огня 2027» — авторская новогодняя открытка и интерактивная витрина ШДД. Закрытый формат — А5, разворот — 297 × 210 мм. Путеводная звезда связывает печатную иллюстрацию и электронную версию. Медальон на столе открывает редактор поздравления.'
 };
-function card(){
- const img=new Image(),btn=document.createElement('button');
- img.src=spread?'../in.jpg':'../front.jpg';img.alt=spread?'Разворот открытки':'Год Огня 2027';
- btn.textContent=spread?'К обложке':'Раскрыть открытку';
- img.onclick=btn.onclick=()=>change(()=>{spread=!spread;card();btn.blur();main.lastChild.focus()});
- main.replaceChildren(img,btn)
-}
+// Warm the same URLs the original card uses. Keep decoding off the critical path.
+const artwork=['master.webp','../front.jpg','../in.jpg','../desk.jpg'].map((src,i)=>{
+ const img=new Image();img.fetchPriority=i?'low':'high';img.src=src;return img
+});
+const movie=document.createElement('video');
+movie.controls=true;movie.playsInline=true;
+movie.preload=navigator.connection?.saveData?'none':'metadata';
+movie.src='../intro.mp4';
+const cardURL='write.html?v=10';
+fetch(cardURL,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});
+Promise.allSettled(artwork.map(img=>img.decode()));
+addEventListener('message',e=>{
+ if(e.origin===location.origin&&e.source===main.querySelector('iframe')?.contentWindow&&e.data==='fire-return')back()
+});
 function openRoom(id){
  if(!finished||busy||!room.hidden)return;
  current=id;
- const video=id==='film'?document.createElement('video'):null;
- if(video){video.controls=true;video.playsInline=true;video.src='../intro.mp4';video.play().catch(()=>{});}
+ const video=id==='film'?movie:null;
+ if(video){video.currentTime=0;video.play().catch(()=>{})}
  change(()=>{
- stage.inert=true;room.hidden=false;spread=false;
- if(id==='hero')card();
+ stage.inert=true;room.hidden=false;
+ if(id==='hero'||id==='compass'){
+  const f=document.createElement('iframe');
+  f.title=id==='hero'?'Перелистнуть открытку':'Создать открытку';
+  f.name=id==='hero'?'reader':'dream';f.src=cardURL;main.replaceChildren(f)
+ }
  else if(video){main.replaceChildren(video);video.onended=back}
- else if(id==='compass'){const f=document.createElement('iframe');f.title='Создать открытку';f.src='write.html';main.replaceChildren(f)}
  else{const a=document.createElement('article'),h=document.createElement('h2');h.textContent=$(id).getAttribute('aria-label');a.append(h,notes[id]);main.replaceChildren(a)}
  $('home').focus()
  })
