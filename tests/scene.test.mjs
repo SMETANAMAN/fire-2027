@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
-import { contain,scenePoint,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,registerBleed,pickWithRegisterBleed,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
+import { contain,scenePoint,headlineLayout,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,registerBleed,pickWithRegisterBleed,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
 const dir=new URL('../site/showcase/',import.meta.url), m=validateManifest(JSON.parse(await readFile(new URL('scene.json',dir),'utf8')));
 // Minimal independent PNG RGBA 8-bit decoder for the generated mask fixtures.
 function pngAlpha(p){
@@ -94,4 +94,17 @@ test('register bleed reaches viewport without moving canonical targets or captur
  }
  assert.equal(pickWithRegisterBleed(pick,{x:1437,y:631})?.id,'receipt');
  assert.equal(pickWithRegisterBleed(pick,{x:1315,y:835})?.id,'compass');
+});
+
+test('headline safe band and bottom click clearance: desktop and compact',()=>{
+ for(const [w,h,device] of [[1920,1080,{}],[1363,936,{}],[1024,768,{}],[900,600,{}],[3440,1440,{}],[390,844,{top:47,bottom:34}],[320,568,{}],[844,390,{left:44,right:44}],[768,1024,{}]]){
+  const header=headlineLayout(w,h,device),c=frameScene(w,h,1672,941,m.targets,device);
+  assert.ok(c.safe.top>=header.top+header.height+12);
+  assert.ok(h-c.safe.bottom>=(c.desktop?36:24)+(device.bottom||0));
+  for(const t of m.targets){
+   const bounds=projectedBounds(t,c.desktop?c:focusTarget(t,c));
+   assert.ok(bounds.top>=header.end-.01,t.id+' '+w+'x'+h+' '+JSON.stringify(bounds));
+   assert.ok(bounds.bottom<=c.safe.bottom+.01,t.id+' bottom');
+  }
+ }
 });
