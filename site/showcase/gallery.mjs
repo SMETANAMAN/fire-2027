@@ -1,4 +1,4 @@
-import {makeLighting} from './lighting.mjs?v=12.1';
+import {makeLighting} from './lighting.mjs?v=13';
 import {headlineLayout,fadeDepth} from './scene-core.mjs?v=fire008';
 const $=id=>document.getElementById(id),title=$('headline'),cover=$('intro-cover'),seal=$('intro-seal'),hint=$('intro-hint'),stage=$('stage'),wash=$('acrylic'),wc=wash.getContext('2d');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -176,12 +176,16 @@ async function change(fn,enter){
   if(current==='film')movie.play().catch(()=>{});
  }else $(current).focus({preventScroll:true})
 }
+import {notes as draft,bindFigures} from './folio.mjs?v=13';
 const notes={
  art:'Странник встречает Огненную Козу у каменного монумента. Вся её фигура не уместилась бы в кадре. Рядом с огромной головой Хранителя человек кажется крошечным. Так в открытке показан масштаб мечты. На развороте взгляд возвращается к самому путнику и мосту, который он уже прошёл.',
  method:'Лист А4 складывается пополам до формата А5. На обложке — встреча с Хранителем. Внутри — вид с высоты пройденного пути. Правая половина разворота оставлена для личного пожелания. В электронной версии его можно написать, нажав на медальон.',
  tools:'Эскизы и композиционные референсы задавали положение героев. Для иллюстраций использовалась генерация изображений, для обработки фактуры — Photopea. В браузере SVG задаёт контуры предметов, а JavaScript и Canvas рисуют акриловые переходы.',
  receipt:'«Год Огня 2027» — авторская новогодняя открытка и интерактивная витрина ШДД. Закрытый формат — А5, разворот — 297 × 210 мм. Путеводная звезда связывает печатную иллюстрацию и электронную версию. Медальон на столе открывает редактор поздравления.'
 };
+
+if(new URLSearchParams(location.search).get('preview')==='13')Object.assign(notes,draft);
+bindFigures(main);
 const book=document.createElement('iframe'),movie=document.createElement('video');
 room.inert=true;room.setAttribute('aria-hidden','true');
 const master=new Image();master.src='master.webp';
@@ -201,7 +205,7 @@ movie.src='../intro.mp4?v=12';movie.onended=back;main.append(movie);
 const pages={};
 for(const [id,body] of Object.entries(notes)){
  const a=document.createElement('article'),h=document.createElement('h2');
- h.textContent=$(id).getAttribute('aria-label');a.append(h,body);a.hidden=true;pages[id]=a;main.append(a)
+ h.textContent=$(id).getAttribute('aria-label');a.className=id;a.tabIndex=0;a.innerHTML=body;a.prepend(h);a.hidden=true;pages[id]=a;main.append(a)
 }
 const filmReady=new Promise(resolve=>{
  if(movie.readyState>=2)return resolve();
@@ -226,7 +230,7 @@ function openRoom(id){
   if(id==='hero'||id==='compass'){
    book.hidden=false;book.contentWindow.prepareCard(id)
   }else if(id==='film')movie.hidden=false;
-  else pages[id].hidden=false;
+  else {pages[id].hidden=false;pages[id].scrollTop=0}
   lighting.setActive(false);room.hidden=false;room.removeAttribute('aria-hidden')
  },true)
 }

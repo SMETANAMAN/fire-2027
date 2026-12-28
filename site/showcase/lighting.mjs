@@ -45,26 +45,29 @@ void main(){
   float r2=bell((x+.83*y-1.056-drift)/(.061+.062*y));
   float r3=bell((x+.73*y-1.191+drift*.58)/(.042+.037*y));
   float fade=(1.-smoothstep(.55,1.06,y))*smoothstep(.15,.58,x+.28*y);
-  float cloud=.87+.13*sin(time*.21+y*3.2+x*2.8);
+  float cloud=.87+.24*sin(time*.21+y*3.2+x*2.8);
   float r4=bell((x+.84*y-1.002+drift*.7)/(.014+.028*y));
   float shaft=(r1*.66+r2*.91+r3*.37+r4*.23)*fade*cloud;
   // Soft wrap from the winter window, not a moving spotlight.
   float windowGlow=bell((x-.87)/.29)*bell((y-.10)/.58);
   float luma=dot(src,vec3(.2126,.7152,.0722));
   vec3 grade=src*(1.+.09*shaft+.03*windowGlow);
-  grade+=vec3(.145,.181,.213)*shaft*(.82-.48*luma);
+  grade+=vec3(.215,.274,.325)*shaft*(.82-.48*luma);
   // Warm brass and other existing bright edges catch a restrained reflection.
   float brass=smoothstep(.025,.15,src.r-src.b)*smoothstep(.44,.86,luma);
   float flash=.30+.70*pow(.5+.5*sin(time*.25+x*9.8-y*4.8),4.);
-  grade+=vec3(.105,.073,.031)*brass*shaft*flash;
+  grade+=vec3(.18,.13,.066)*brass*shaft*flash;
   float edge=smoothstep(.34,.81,length((uv-.5)*vec2(1.25,.86)));
   float lamp=bell((x-.045)/.13)*bell((y-.13)/.22);
-  grade*=1.-.21*edge*(1.-.72*lamp);
+  float flame=.51+.22*sin(time*2.1)+.15*sin(time*3.53+.7)+.07*sin(time*6.31);
+  float glow=bell((x-.029)/.19)*bell((y-.117)/.32);
+  grade*=1.-.24*edge+.28*glow*(flame-.4);
+  grade+=vec3(1.,.49,.115)*flame*(glow*.18+lamp*.19);
   // Motes brighten only where the shaft lights them. No foreground rectangles.
   float motes=dust(uv,vec2(27.,15.),vec2(time*.090,-time*.049),11.,1.);
   float fine=dust(uv,vec2(42.,24.),vec2(time*.056,-time*.032),71.,.78);
   float lightMask=smoothstep(.085,.62,shaft);
-  grade+=vec3(1.,.93,.77)*(motes*.42+fine*.21)*lightMask*animate;
+  grade+=vec3(1.,.93,.77)*(motes*.66+fine*.34)*lightMask*animate;
   gl_FragColor=vec4(clamp(grade,0.,1.),1.);
 }`;
 
@@ -92,11 +95,11 @@ function makeCanvasAtmosphere(world){
     g.globalCompositeOperation='source-over';
     for(let i=0;i<beams.length;i++){
       const [x,y,dx,dy,width,alpha]=beams[i],drift=Math.sin(t*.17+i*.8)*12;
-      const cloud=.85+.15*Math.sin(t*.24+i*1.4);
+      const cloud=.98+.27*Math.sin(t*.24+i*1.4);
       const [X,Y]=[x+drift,y],angle=Math.atan2(dy,dx),length=1550;
       g.save();g.translate(X,Y);g.rotate(angle);
       const gr=g.createLinearGradient(0,-width,0,width);
-      gr.addColorStop(0,'rgba(173,204,226,0)');gr.addColorStop(.23,`rgba(173,204,226,${alpha*.42*cloud})`);gr.addColorStop(.5,`rgba(189,213,230,${alpha*cloud})`);gr.addColorStop(.77,`rgba(173,204,226,${alpha*.42*cloud})`);gr.addColorStop(1,'rgba(173,204,226,0)');
+      gr.addColorStop(0,'rgba(173,204,226,0)');gr.addColorStop(.23,`rgba(173,204,226,${alpha*.72*cloud})`);gr.addColorStop(.5,`rgba(189,213,230,${alpha*1.55*cloud})`);gr.addColorStop(.77,`rgba(173,204,226,${alpha*.72*cloud})`);gr.addColorStop(1,'rgba(173,204,226,0)');
       g.fillStyle=gr;g.beginPath();g.moveTo(0,-width*.62);g.lineTo(length,-width);g.lineTo(length,width);g.lineTo(0,width*.62);g.closePath();g.fill();g.restore();
     }
     // The shafts fade naturally through the room, before reaching the table.
@@ -108,6 +111,10 @@ function makeCanvasAtmosphere(world){
       const [x,y,r]=glints[i],pulse=.02+.07*Math.pow(.5+.5*Math.sin(t*.47+i*1.9),3);
       const bloom=g.createRadialGradient(x,y,0,x,y,r);bloom.addColorStop(0,`rgba(255,220,154,${pulse})`);bloom.addColorStop(1,'rgba(255,220,154,0)');g.fillStyle=bloom;g.fillRect(x-r,y-r,r*2,r*2);
     }
+    const flame=.51+.22*Math.sin(t*2.1)+.15*Math.sin(t*3.53+.7)+.07*Math.sin(t*6.31);
+    const lamp=g.createRadialGradient(49,110,1,49,110,365);
+    lamp.addColorStop(0,`rgba(255,167,64,${flame*.6})`);lamp.addColorStop(.32,`rgba(255,125,28,${flame*.31})`);lamp.addColorStop(1,'#ff710000');
+    g.fillStyle=lamp;g.fillRect(0,0,416,480);
     if(animate)for(const m of motes){
       const z=(m.phase+t*m.speed)%1,y=70+z*620,x=1510+m.ray*160-y*1.13+m.offset+10*Math.sin(t*.27+m.phase2);
       const life=Math.sin(z*Math.PI)*(.55+.45*Math.sin(t*.71+m.phase2));
