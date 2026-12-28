@@ -223,7 +223,7 @@ function openRoom(id){
    book.hidden=false;book.contentWindow.prepareCard(id)
   }else if(id==='film')movie.hidden=false;
   else {pages[id].hidden=false;pages[id].scrollTop=0}
-  lighting.setActive(false);room.hidden=false;room.removeAttribute('aria-hidden')
+  $('question').hidden=book.hidden;lighting.setActive(false);room.hidden=false;room.removeAttribute('aria-hidden')
  },true)
 }
 function back(){
@@ -232,5 +232,43 @@ function back(){
  change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true');lighting.setActive(true)},false)
 }
 $('home').onclick=back;
-addEventListener('keydown',e=>{if(!finished)return;if(e.key==='Escape')back();if(room.hidden&&e.key==='g')document.body.classList.toggle('debug');if(room.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))rail.scrollLeft+=e.key==='ArrowRight'?120:-120})
+addEventListener('keydown',e=>{if(!finished||explanation.open)return;if(e.key==='Escape')back();if(room.hidden&&e.key==='g')document.body.classList.toggle('debug');if(room.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))rail.scrollLeft+=e.key==='ArrowRight'?120:-120})
 rail.addEventListener('scroll',()=>tip.hidden=true);
+
+const explanation=$('reverse'),note=$('note');
+let explaining=false;
+async function showExplanation(open){
+ if(explaining||busy||explanation.open===open)return;
+ explaining=true;
+ if(open){
+  explanation.prepend(wash);
+  note.style.visibility='hidden';
+  explanation.showModal();
+ }
+ const duration=motion.matches?0:390;
+ if(!open&&duration)await note.animate([{opacity:1},{opacity:0,transform:'translateY(18px)'}],{duration:145}).finished;
+ note.style.visibility='hidden';
+ prepareWash();
+ if(duration)await new Promise(resolve=>{
+  const start=performance.now();
+  function paintDialog(now){
+   const q=Math.min(1,Math.max(0,(now-start)/duration));
+   reveal(open?1-q:q);
+   if(q<1)requestAnimationFrame(paintDialog);else resolve()
+  }
+  paintDialog(start)
+ });
+ reveal(open?0:1);
+ if(open){
+  note.style.visibility='visible';
+  if(duration)await note.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'translateY(0)'}],{duration:310,easing:'cubic-bezier(.19,.74,.24,1)'}).finished;
+  $('understood').focus({preventScroll:true})
+ }else{
+  explanation.close();cover.append(wash);$('why').focus({preventScroll:true})
+ }
+ explaining=false
+}
+$('why').onclick=()=>showExplanation(true);
+explanation.oncancel=e=>{e.preventDefault();showExplanation(false)};
+explanation.onkeydown=e=>e.stopPropagation();
+explanation.onclick=e=>{if(e.target===explanation||e.target===$('understood'))showExplanation(false)};
