@@ -46,13 +46,13 @@ ${plate('cdap-post.webp','Постобработка')}
 };
 export function bindFigures(main){
  const dialog=document.createElement('dialog');dialog.id='plate';
- dialog.innerHTML='<button aria-label="Закрыть">×</button><img alt="">';document.body.append(dialog);
+ dialog.innerHTML='<button aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><img alt="">';document.body.append(dialog);
  const img=dialog.querySelector('img');
  main.addEventListener('click',e=>{
  const source=e.target.closest('figure button')?.querySelector('img');if(!source)return;
  img.src=source.src;img.alt=source.alt;img.className='';dialog.showModal();dialog.scrollTo(0,0)
  });
- img.onclick=()=>img.classList.toggle('large');
+
  dialog.onclick=e=>{if(e.target!==img)dialog.close()};
  dialog.onkeydown=e=>e.stopPropagation()
 }

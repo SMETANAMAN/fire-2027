@@ -26,7 +26,7 @@ svg{display:block;flex:none}
 @media(hover:none){#side button:hover:after{display:none}}
 body.narrow #side{top:var(--baseline);right:max(7px,env(safe-area-inset-right));display:flex}
 body.narrow #side #eye:after,body.narrow #side button:after{display:none}
-body.narrow #side #closeBook{position:fixed;right:calc(100vw - 59px - env(safe-area-inset-left))}
+
 body.quiet :is(#side,#controls,h1,#error){visibility:hidden;opacity:0;pointer-events:none}
 body.quiet #desk{cursor:default}
 #edit{width:min(94vw,490px);white-space:normal;background:#21140e;color:#f9e8c8;padding:14px;max-height:80dvh;overflow:auto}
@@ -95,7 +95,7 @@ button svg,#result svg{width:28px;height:28px}
 }
 @media(max-width:374px){:root{--type:18px;--size:46px}#result>*,body .primary,#start{padding:0 6px;gap:4px}}
 @media(max-height:540px){:root{--type:18px;--size:42px}#logo{top:10px;width:32px}#tools{bottom:10px}#result,#result:has(#create:not([hidden])){flex-direction:row}#result>*{padding:0 8px}}
-body.narrow #side #closeBook{right:calc(100vw - var(--size) - 17px - env(safe-area-inset-left))}
+
 @media(max-width:650px) and (max-height:540px){#result #telegram{font-size:0;gap:0}}
 @media(max-width:420px) and (min-height:541px){
  body.narrow:has(#result:not([hidden])) #side{top:calc(var(--baseline) + 29px)}
@@ -115,7 +115,7 @@ body h1{top:var(--headline);transform:translateY(-50%);padding:0 4vw;line-height
 #edit .row{pointer-events:auto}
 #controls #edit .row button{min-width:90px}
 body.narrow #side,body.narrow:has(#result:not([hidden])) #side{top:var(--baseline)}
-body.narrow #side #closeBook{right:calc(100vw - var(--size) - 17px - env(safe-area-inset-left))}
+
 @media(max-width:700px){
  #result,#result:has(#create:not([hidden])){gap:6px}
  #result #back,#result #telegram,#result #create,#opened #writeBtn,#start{font-size:17px;gap:5px;padding:0 9px}
@@ -162,7 +162,7 @@ button:before,a:before{content:'';position:absolute;inset:0;pointer-events:none;
  #writeBtn:hover svg,#back:hover svg{transform-origin:15% 90%;animation:nib .66s ease-in-out}
  #telegram:hover svg{animation:flight .6s ease-in-out}
  #eye:hover svg{animation:blink .55s ease}
- #closeBook:hover svg,#skip:hover svg{animation:slide 1.4s ease}
+ #skip:hover svg{animation:slide 1.4s ease}
 
 }
 @keyframes nib{35%{transform:rotate(-16deg)}68%{transform:rotate(6deg)}}
@@ -240,9 +240,9 @@ button:after,a:after{content:"";position:absolute;inset:4px;pointer-events:none;
 #intro.story #skip{box-shadow:none}
 #intro.story #skip:after{display:none}
 #side,body.narrow #side,body.narrow:has(#result:not([hidden])) #side{position:fixed;inset:0;display:block;transform:none;pointer-events:none}
-#side button,body.narrow #side #closeBook{position:absolute;top:50%;transform:translateY(-50%);right:var(--rail);left:auto;pointer-events:auto}
-#side #closeBook,body.narrow #side #closeBook{right:auto;left:var(--rail)}
-#side #closeBook{right:auto}
+#side button{position:absolute;top:50%;transform:translateY(-50%);right:var(--rail);left:auto;pointer-events:auto}
+
+
 #side button:after,#side button:hover:after,#side button:focus-visible:after{display:block;inset:4px;content:"";opacity:.5;background:linear-gradient(135deg,currentColor 3px,transparent 3.6px) left top/7px 7px no-repeat,linear-gradient(-45deg,currentColor 3px,transparent 3.6px) right bottom/7px 7px no-repeat;padding:0}
 #side button svg{filter:drop-shadow(0 1px 1px #170a06)}
 :root{--rail:max(10px,calc((50vw - min(47.5vw,65.04dvh) - var(--size)) / 2))}
@@ -274,7 +274,7 @@ body:has(#intro[hidden]){--baseline:calc(100dvh - max(42px,calc(env(safe-area-in
 <section id=intro hidden><canvas id=wash></canvas><div id=verse aria-hidden=true></div><video muted playsinline preload=none></video><img id=logo src="logo.svg" alt="Школа Дела"><div class=row id=tools><button id=sound aria-label="Включить звук" title="Включить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M3 12H9L17 5V27L9 20H3Z"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="off" d="M21 12L29 20M29 12L21 20"/><path class="on" d="M21 11Q26 16 21 21M25 7Q34 16 25 25"/></g></svg></button><button id=skip>Пропустить</button></div><button id=advance>К открытке</button></section>
 <div id=error role=status></div>
 <h1>А какой подвиг вы мечтаете совершить в новом году?</h1>
-<div id=desk tabindex="0" role="button" aria-label="Перелистнуть открытку"><canvas hidden id=paper></canvas><canvas id=sheet></canvas><canvas hidden id=ink width=1280 height=1811></canvas></div><canvas id=film aria-hidden="true"></canvas><canvas id=air aria-hidden=true></canvas><aside id=side><button id=eye aria-label="Скрыть интерфейс" aria-keyshortcuts="H"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="currentColor"><path d="M1 16Q16 -1 31 16Q16 33 1 16M3 16Q16 29 29 16Q16 3 3 16M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0M17 14a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 1 0 2.8 0"/></svg></button><button hidden id=closeBook aria-label="К обложке"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="currentColor"><path d="M0 16 12 10 6 15 32 16 6 17 12 22Z"/></svg></button></aside><div id=controls>
+<div id=desk tabindex="0" role="button" aria-label="Перелистнуть открытку"><canvas hidden id=paper></canvas><canvas id=sheet></canvas><canvas hidden id=ink width=1280 height=1811></canvas></div><canvas id=film aria-hidden="true"></canvas><canvas id=air aria-hidden=true></canvas><aside id=side><button id=eye aria-label="Скрыть интерфейс" aria-keyshortcuts="H"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="currentColor"><path d="M1 16Q16 -1 31 16Q16 33 1 16M3 16Q16 29 29 16Q16 3 3 16M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0M17 14a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 1 0 2.8 0"/></svg></button></aside><div id=controls>
 <div id=cue hidden aria-hidden="true"><svg viewBox="0 0 110 36" fill="none"><path d="M9 18Q50 13 96 18M20 10L9 18 20 24" stroke="#ffefd2" stroke-width="2.45" stroke-linecap="round"/><circle cx="95" cy="18" r="5" fill="#ffe9bb"/></svg></div>
 <div id=opened class=row hidden><button id=writeBtn class=primary><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M2 30Q13 13 26 5Q13 15 4 30ZM8 21Q10 4 31 1Q30 9 24 14L19 15L22 16Q19 20 11 21L27 5Q18 9 8 21"/></svg>Написать о мечте</button></div>
 <div id=edit hidden><textarea maxlength=180 rows=2 aria-label="Твоя мечта" placeholder="Ваша мечта…"></textarea><input maxlength=33 placeholder="@ник в Telegram · по желанию" aria-label="Подпись"><div id=notice role=status></div><div class=row><button id=cancel>Отмена</button><button id=view class=primary disabled>Готово</button></div></div>
@@ -607,7 +607,7 @@ function draw(x){
  const line=Math.min(h-(h<540?32:46),mid+height/2-Math.min(height*.105,Math.max(30,inset-top)));
  
  document.body.style.setProperty('--headline',Math.max(h<540?26:49,top>90?top-3+h*.015:h-line-h*.012)+'px');
- $('#closeBook').hidden=p!==1||preview||editing;
+
  $('#cue').hidden=p!==0||hasOpened;if(p===1)hasOpened=true;$('#opened').hidden=p!==1||preview||editing;
  $('#result').hidden=p!==1||!preview||editing;
  $('#edit').hidden=!editing;if(!editing)$('#controls').style.top='';
@@ -632,7 +632,7 @@ function turn(to,initial=0){
  }
  frame=requestAnimationFrame(step)
 }
-$('#closeBook').onclick=()=>turn(0);
+
 let wheel=0,last=0;
 window.addEventListener('wheel',e=>{
  if(!intro.hidden||drag||p!==target||$('dialog[open]'))return;
