@@ -1,4 +1,4 @@
-import {makeLighting} from './lighting.mjs?v=12';
+import {makeLighting} from './lighting.mjs?v=12.1';
 import {headlineLayout,fadeDepth} from './scene-core.mjs?v=fire008';
 const $=id=>document.getElementById(id),title=$('headline'),cover=$('intro-cover'),seal=$('intro-seal'),hint=$('intro-hint'),stage=$('stage'),wash=$('acrylic'),wc=wash.getContext('2d');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -193,7 +193,7 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=12';main.append(book);
+ book.title='Открытка';book.src='write.html?v=12.1';main.append(book);
  book.onerror=reject
 });
 movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;

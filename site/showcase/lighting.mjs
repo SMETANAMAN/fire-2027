@@ -68,11 +68,64 @@ void main(){
   gl_FragColor=vec4(clamp(grade,0.,1.),1.);
 }`;
 
+// Canvas2D fallback: keep the original SVG image full resolution and paint
+// only the low-resolution atmosphere above it. Also used after context loss.
+function makeCanvasAtmosphere(world){
+  const layer=document.createElement('canvas');
+  layer.id='scene-air';layer.setAttribute('aria-hidden','true');world.append(layer);
+  const g=layer.getContext('2d',{alpha:true});
+  if(!g){layer.remove();return null;}
+  let seed=2027;
+  const random=()=>{seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296;};
+  const motes=Array.from({length:66},()=>({
+    phase:random(),ray:random(),offset:(random()-.5)*105,speed:.008+random()*.018,
+    size:.75+random()*1.5,phase2:random()*Math.PI*2,alpha:.18+random()*.44
+  }));
+  const W=1672,H=941;
+  const beams=[[1480,-130,-.96,.86,88,.105],[1650,-100,-.97,.90,136,.15],[1810,-55,-.91,.95,92,.082],[1585,-90,-.93,.97,38,.05]];
+  const glints=[[1049,193,40],[1091,432,34],[1576,294,46],[1152,785,28],[880,643,38]];
+  function paint(t,animate){
+    const box=world.getBoundingClientRect(),r=Math.min(devicePixelRatio||1,1,1280/Math.max(1,box.width),720/Math.max(1,box.height));
+    const w=Math.max(1,Math.round(box.width*r)),h=Math.max(1,Math.round(box.height*r));
+    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
+    g.setTransform(w/W,0,0,h/H,0,0);g.clearRect(0,0,W,H);
+    g.globalCompositeOperation='source-over';
+    for(let i=0;i<beams.length;i++){
+      const [x,y,dx,dy,width,alpha]=beams[i],drift=Math.sin(t*.17+i*.8)*12;
+      const cloud=.85+.15*Math.sin(t*.24+i*1.4);
+      const [X,Y]=[x+drift,y],angle=Math.atan2(dy,dx),length=1550;
+      g.save();g.translate(X,Y);g.rotate(angle);
+      const gr=g.createLinearGradient(0,-width,0,width);
+      gr.addColorStop(0,'rgba(173,204,226,0)');gr.addColorStop(.23,`rgba(173,204,226,${alpha*.42*cloud})`);gr.addColorStop(.5,`rgba(189,213,230,${alpha*cloud})`);gr.addColorStop(.77,`rgba(173,204,226,${alpha*.42*cloud})`);gr.addColorStop(1,'rgba(173,204,226,0)');
+      g.fillStyle=gr;g.beginPath();g.moveTo(0,-width*.62);g.lineTo(length,-width);g.lineTo(length,width);g.lineTo(0,width*.62);g.closePath();g.fill();g.restore();
+    }
+    // The shafts fade naturally through the room, before reaching the table.
+    g.globalCompositeOperation='destination-in';
+    const fade=g.createLinearGradient(0,0,0,H);
+    fade.addColorStop(0,'#000');fade.addColorStop(.42,'#000');fade.addColorStop(.69,'#0008');fade.addColorStop(.94,'#0000');
+    g.fillStyle=fade;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+    for(let i=0;i<glints.length;i++){
+      const [x,y,r]=glints[i],pulse=.02+.07*Math.pow(.5+.5*Math.sin(t*.47+i*1.9),3);
+      const bloom=g.createRadialGradient(x,y,0,x,y,r);bloom.addColorStop(0,`rgba(255,220,154,${pulse})`);bloom.addColorStop(1,'rgba(255,220,154,0)');g.fillStyle=bloom;g.fillRect(x-r,y-r,r*2,r*2);
+    }
+    if(animate)for(const m of motes){
+      const z=(m.phase+t*m.speed)%1,y=70+z*620,x=1510+m.ray*160-y*1.13+m.offset+10*Math.sin(t*.27+m.phase2);
+      const life=Math.sin(z*Math.PI)*(.55+.45*Math.sin(t*.71+m.phase2));
+      g.fillStyle=`rgba(255,238,203,${Math.max(0,life*m.alpha*.25)})`;
+      g.beginPath();g.arc(x,y,m.size*2.45,0,Math.PI*2);g.fill();
+      g.fillStyle=`rgba(255,244,219,${Math.max(0,life*m.alpha)})`;
+      g.beginPath();g.arc(x,y,m.size,0,Math.PI*2);g.fill();
+    }
+    world.classList.add('canvas-lit');
+  }
+  return {paint};
+}
+
 export function makeLighting(world,canvas,image){
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
-  let active=true,frame=0,gl=null,program,tex,timeUniform,animateUniform,ready=false,last=0,clock=0;
+  let active=true,frame=0,gl=null,program,tex,timeUniform,animateUniform,ready=false,last=0,clock=0,mode="none",atmosphere=null;
   const stop=()=>{cancelAnimationFrame(frame);frame=0;last=0;};
-  const fail=()=>{stop();ready=false;world.classList.remove('lit');};
+  const fail=()=>{stop();world.classList.remove('lit');atmosphere ||= makeCanvasAtmosphere(world);mode=atmosphere?'canvas':'none';ready=!!atmosphere;resume();};
   function shader(kind,source){
     const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
@@ -100,27 +153,29 @@ export function makeLighting(world,canvas,image){
     return true;
   }
   function paint(){
-    if(!ready||gl.isContextLost())return;
+    if(!ready)return;
+    if(mode==='canvas'){atmosphere.paint(preference.matches?0:clock,!preference.matches);return;}
+    if(gl.isContextLost())return;
     const rect=world.getBoundingClientRect(),density=Math.min(devicePixelRatio||1,1.4,1920/Math.max(1,rect.width),1080/Math.max(1,rect.height));
     const w=Math.max(1,Math.round(rect.width*density)),h=Math.max(1,Math.round(rect.height*density));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
     gl.uniform1f(timeUniform,preference.matches?0:clock);gl.uniform1f(animateUniform,preference.matches?0:1);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    world.classList.add('lit');
+    world.classList.remove('canvas-lit');world.classList.add('lit');
   }
   function tick(now){
     frame=0;
     if(!ready||!active||document.hidden||preference.matches)return;
     // 30fps is enough for this slow light movement; don't compete with card rendering.
-    if(!last||now-last>=32){clock+=last?Math.min(.1,(now-last)/1000):0;last=now;paint();}
+    if(!last||now-last>=(mode==='canvas'?40:32)){clock+=last?Math.min(.1,(now-last)/1000):0;last=now;paint();}
     frame=requestAnimationFrame(tick);
   }
   function resume(){stop();if(!ready||!active||document.hidden)return;paint();if(!preference.matches)frame=requestAnimationFrame(tick);}
-  const prepared=image.decode().then(()=>{try{ready=initialize();resume();}catch(e){console.warn('Gallery lighting fallback',e);fail();}}).catch(fail);
+  const prepared=image.decode().then(()=>{try{ready=initialize();if(ready){mode='gpu';resume();}else fail();}catch(e){console.warn('Gallery lighting fallback',e);fail();}}).catch(fail);
   new ResizeObserver(()=>{if(active&&ready)paint();}).observe(world);
   document.addEventListener('visibilitychange',resume);
   preference.addEventListener('change',resume);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail();});
-  canvas.addEventListener('webglcontextrestored',()=>{try{ready=initialize();resume();}catch(e){fail();}});
+  canvas.addEventListener('webglcontextrestored',()=>{try{ready=initialize();if(ready){mode='gpu';resume();}else fail();}catch(e){fail();}});
   return {prepared,setActive(value){active=value;resume();}};
 }
