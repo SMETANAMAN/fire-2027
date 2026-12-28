@@ -189,7 +189,7 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=16';main.append(book);
+ book.title='Открытка';book.src='write.html?v=17';main.append(book);
  book.onerror=reject
 });
 movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
