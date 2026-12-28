@@ -16,3 +16,9 @@ article .cycle{padding:0;list-style:none;text-align:center;color:#ffdbab;backgro
 #plate::backdrop{background:black}#plate img{display:block;max-width:100%;max-height:100%;margin:auto;cursor:zoom-in}#plate img.large{max-width:none;max-height:none;min-width:135vw;cursor:zoom-out}#plate button{position:fixed;right:12px;top:12px;font:28px Georgia}
 #plate[open]{display:grid;align-items:center}
 @media(max-width:540px){article:not(.receipt) dl div{display:block}article dt{margin-bottom:4px}#room main>article{padding-inline:8px;margin-top:50px}}
+#room main>article.receipt{width:min(90vw,560px);font-size:clamp(16px,1.5vw,20px);line-height:1.25}
+.receipt dt{flex:0 0 34%}.receipt div:first-child{font-weight:bold}
+.tools dt{font-size:1.15em}article li::marker{color:#ba8c59}
+#room .art figure img{max-height:48vh;object-fit:contain}
+.tools dt:before{content:"";display:inline-block;width:1.1em;height:1.1em;background:currentColor;vertical-align:-.2em;margin-right:.45em;mask:var(--brand) center/contain no-repeat}
+.tools div:nth-child(1){--brand:url(figma.svg)}.tools div:nth-child(2){--brand:url(chatgpt.svg)}.tools div:nth-child(3){--brand:url(kling.svg)}.tools div:nth-child(4){--brand:url(github.svg)}.tools div:nth-child(5){--brand:url(photopea.svg)}

@@ -176,15 +176,7 @@ async function change(fn,enter){
   if(current==='film')movie.play().catch(()=>{});
  }else $(current).focus({preventScroll:true})
 }
-import {notes as draft,bindFigures} from './folio.mjs?v=13';
-const notes={
- art:'Странник встречает Огненную Козу у каменного монумента. Вся её фигура не уместилась бы в кадре. Рядом с огромной головой Хранителя человек кажется крошечным. Так в открытке показан масштаб мечты. На развороте взгляд возвращается к самому путнику и мосту, который он уже прошёл.',
- method:'Лист А4 складывается пополам до формата А5. На обложке — встреча с Хранителем. Внутри — вид с высоты пройденного пути. Правая половина разворота оставлена для личного пожелания. В электронной версии его можно написать, нажав на медальон.',
- tools:'Эскизы и композиционные референсы задавали положение героев. Для иллюстраций использовалась генерация изображений, для обработки фактуры — Photopea. В браузере SVG задаёт контуры предметов, а JavaScript и Canvas рисуют акриловые переходы.',
- receipt:'«Год Огня 2027» — авторская новогодняя открытка и интерактивная витрина ШДД. Закрытый формат — А5, разворот — 297 × 210 мм. Путеводная звезда связывает печатную иллюстрацию и электронную версию. Медальон на столе открывает редактор поздравления.'
-};
-
-if(new URLSearchParams(location.search).get('preview')==='13')Object.assign(notes,draft);
+import {notes,bindFigures} from './folio.mjs?v=13.2';
 bindFigures(main);
 const book=document.createElement('iframe'),movie=document.createElement('video');
 room.inert=true;room.setAttribute('aria-hidden','true');
@@ -205,7 +197,7 @@ movie.src='../intro.mp4?v=12';movie.onended=back;main.append(movie);
 const pages={};
 for(const [id,body] of Object.entries(notes)){
  const a=document.createElement('article'),h=document.createElement('h2');
- h.textContent=$(id).getAttribute('aria-label');a.className=id;a.tabIndex=0;a.innerHTML=body;a.prepend(h);a.hidden=true;pages[id]=a;main.append(a)
+ h.textContent=id==='method'?'Методология CDAP':$(id).getAttribute('aria-label');a.className=id;a.tabIndex=0;a.innerHTML=body;a.prepend(h);a.hidden=true;pages[id]=a;main.append(a)
 }
 const filmReady=new Promise(resolve=>{
  if(movie.readyState>=2)return resolve();
