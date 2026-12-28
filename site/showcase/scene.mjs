@@ -1,4 +1,4 @@
-import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest, targetFits, focusTarget, safePoint } from './scene-core.mjs?v=fire005';
+import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest, targetFits, focusTarget, safePoint, registerBleed, pickWithRegisterBleed } from './scene-core.mjs?v=fire006';
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), stage=$('stage'), status=$('status'), ctx=canvas.getContext('2d');
 const manifest=validateManifest(await fetch(new URL('./scene.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Scene manifest unavailable');return r.json()}));
@@ -81,7 +81,7 @@ function render(){
   const sx=canvas.width/camera.width,sy=canvas.height/camera.height;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(sx,0,0,sy,-camera.x*sx,-camera.y*sy);
-  for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-compass')drawCompass(l);else if(drawEnvironment(l)){}else for(const p of l.primitive)drawPrimitive(p);}
+  for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-register'){for(const p of l.primitive)drawPrimitive({...p,points:registerBleed(p.points,camera,W)});}else if(l.id==='layer-compass')drawCompass(l);else if(drawEnvironment(l)){}else for(const p of l.primitive)drawPrimitive(p);}
   if(!debug)for(const t of manifest.overlayLabels||[])label(t.text,...t.anchor,t.size,t.color);
   if(debug)guides();
   showTip(hover);
@@ -101,8 +101,8 @@ function showTip(item){
  tip.textContent=item.label;tip.hidden=false;tip.style.maxWidth=s.width+'px';
  const half=tip.offsetWidth/2;tip.style.left=Math.max(s.left+half,Math.min(s.right-half,px))+'px';tip.style.top=Math.max(s.top+tip.offsetHeight,Math.min(s.bottom,py-9))+'px';canvas.style.cursor='pointer';
 }
-function point(e){return camera?cameraPoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),camera,W,H):null;}
-function hit(e){if(!camera)return null;const r=canvas.getBoundingClientRect();if(!safePoint(e.clientX-r.left,e.clientY-r.top,camera.safe))return null;return pick(point(e));}
+function point(e){return camera?cameraPoint(e.clientX,e.clientY,canvas.getBoundingClientRect(),camera,W,H,true):null;}
+function hit(e){if(!camera)return null;const r=canvas.getBoundingClientRect();if(!safePoint(e.clientX-r.left,e.clientY-r.top,camera.safe))return null;return pickWithRegisterBleed(pick,point(e),W);}
 function open(target){
   if(!target)return;
   const t=manifest.targets.find(t=>t.id===target.id);
