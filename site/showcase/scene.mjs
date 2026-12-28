@@ -1,4 +1,4 @@
-import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest, targetFits, focusTarget, safePoint, registerBleed, pickWithRegisterBleed } from './scene-core.mjs?v=fire006';
+import { frameScene, clampCamera, cameraPoint, makePicker, validateManifest, targetFits, focusTarget, safePoint, registerBleed, pickWithRegisterBleed } from './scene-core.mjs?v=fire007';
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), stage=$('stage'), status=$('status'), ctx=canvas.getContext('2d');
 const manifest=validateManifest(await fetch(new URL('./scene.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Scene manifest unavailable');return r.json()}));
@@ -19,6 +19,7 @@ async function prepare(){
   scratch.width=scratch.height=1;
 }
 const ordered=[...manifest.layers].sort((a,b)=>a.z-b.z);
+const interactiveLayers=new Set(manifest.targets.map(t=>'layer-'+t.id));
 let pick=()=>null,hover=null,frame=0,debug=false;
 const compass=manifest.targets.find(t=>t.id==='compass');
 const coarse=matchMedia('(hover: none)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -81,7 +82,13 @@ function render(){
   const sx=canvas.width/camera.width,sy=canvas.height/camera.height;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(sx,0,0,sy,-camera.x*sx,-camera.y*sy);
-  for(const l of ordered){if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-register'){for(const p of l.primitive)drawPrimitive({...p,points:registerBleed(p.points,camera,W)});}else if(l.id==='layer-compass')drawCompass(l);else if(drawEnvironment(l)){}else for(const p of l.primitive)drawPrimitive(p);}
+  for(const l of ordered){
+    // On compact screens a panned object must never enter the permanent headline.
+    const clip=!camera.desktop&&interactiveLayers.has(l.id);
+    if(clip){ctx.save();ctx.beginPath();ctx.rect(camera.x,camera.y+camera.safe.top/camera.scale,camera.width,camera.height-camera.safe.top/camera.scale);ctx.clip();}
+    if(l.src)ctx.drawImage(images.get(l.src),...l.bounds);else if(l.id==='layer-register'){for(const p of l.primitive)drawPrimitive({...p,points:registerBleed(p.points,camera,W)});}else if(l.id==='layer-compass')drawCompass(l);else if(drawEnvironment(l)){}else for(const p of l.primitive)drawPrimitive(p);
+    if(clip)ctx.restore();
+  }
   if(!debug)for(const t of manifest.overlayLabels||[])label(t.text,...t.anchor,t.size,t.color);
   if(debug)guides();
   showTip(hover);
