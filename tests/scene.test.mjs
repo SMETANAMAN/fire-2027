@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
-import { contain,scenePoint,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
+import { contain,scenePoint,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,registerBleed,pickWithRegisterBleed,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
 const dir=new URL('../site/showcase/',import.meta.url), m=validateManifest(JSON.parse(await readFile(new URL('scene.json',dir),'utf8')));
 // Minimal independent PNG RGBA 8-bit decoder for the generated mask fixtures.
 function pngAlpha(p){
@@ -76,4 +76,22 @@ test('safe camera: mobile targets can be fully focused with alpha alignment',()=
    assert.equal(pick(p)?.id,pick({x,y})?.id,t.id);
   }assert.equal(safePoint(0,h/2,c.safe),false);
  }
+});
+
+test('register bleed reaches viewport without moving canonical targets or capturing background',()=>{
+ const t=m.targets.find(t=>t.id==='register'),p=m.layers.find(l=>l.id==='layer-register').primitive[0].points,pick=makePicker(m,planes);
+ for(const [w,h] of [[1920,1080],[1363,936],[2560,1080],[3440,1440],[390,844]]){
+  const c=frameScene(w,h,1672,941,m.targets),points=registerBleed(p,c);
+  assert.ok(points[0][0]>c.x+c.width);
+  assert.ok(points.at(-1)[0]>c.x+c.width);
+  assert.deepEqual(points.slice(1,-1),p);
+  assert.ok(targetFits(t,focusTarget(t,c)));
+ }
+ for(const x of [1672,1800,2600]){
+  assert.equal(pickWithRegisterBleed(pick,{x,y:400})?.id,'register');
+  assert.equal(pickWithRegisterBleed(pick,{x,y:120}),null);
+  assert.equal(pickWithRegisterBleed(pick,{x,y:900}),null);
+ }
+ assert.equal(pickWithRegisterBleed(pick,{x:1437,y:631})?.id,'receipt');
+ assert.equal(pickWithRegisterBleed(pick,{x:1315,y:835})?.id,'compass');
 });
