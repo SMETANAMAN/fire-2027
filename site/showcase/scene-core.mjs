@@ -54,24 +54,29 @@ export function validateManifest(m){
 }
 
 
-// FIRE-004: a camera over the immutable master. Fit neither individual
-// objects nor their masks; crop and project the complete multi-layer world.
-export function frameScene(viewW,viewH,W=1672,H=941){
-  const aspect=viewW/viewH;
-  const scale=aspect<1.35
-    ?Math.max(viewW/W,viewH/810)
-    :Math.max(viewW/1522,viewH/H,Math.min(viewW/1460,viewH/790));
-  const width=viewW/scale,height=viewH/scale;
-  // The postcard is the first focus on tall/mobile viewports; on desktop
-  // favor the rack and receipt, cropping the peripheral decorations.
-  const centerX=aspect<1.35?741:Math.min(903,174+width/2);
-  return clampCamera({x:centerX-width/2,y:885-height,width,height,scale},W,H);
+// FIRE-005: safe area in CSS pixels, with device inset; immutable master.
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+export function safeRect(w,h,device={}){
+ const compact=w<900||h<500,mx=compact?clamp(w*.045,16,28):clamp(w*.038,28,64),my=compact?clamp(h*.045,16,28):clamp(h*.045,24,56);
+ const left=mx+(device.left||0),right=w-mx-(device.right||0),top=my+(device.top||0),bottom=h-my-(device.bottom||0);
+ return {left,top,right,bottom,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};
 }
-export function clampCamera(camera,W=1672,H=941){
-  return {...camera,x:Math.max(0,Math.min(W-camera.width,camera.x)),y:Math.max(0,Math.min(H-camera.height,camera.y))};
+function range(min,max){return min<=max?[min,max]:[(min+max)/2,(min+max)/2];}
+export function frameScene(viewW,viewH,W,H,targets,device={}){
+ const safe=safeRect(viewW,viewH,device),x=Math.min(...targets.map(t=>t.bounds[0])),y=Math.min(...targets.map(t=>t.bounds[1])),r=Math.max(...targets.map(t=>t.bounds[0]+t.bounds[2])),b=Math.max(...targets.map(t=>t.bounds[1]+t.bounds[3]));
+ const desktop=viewW>=900&&viewH>=500&&viewW/viewH>=1.25;
+ const maxW=Math.max(...targets.map(t=>t.bounds[2])),maxH=Math.max(...targets.map(t=>t.bounds[3]));
+ const scale=desktop?Math.min(safe.width/(r-x),safe.height/(b-y)):Math.min(safe.width/maxW,safe.height/maxH,Math.max(viewW/W,viewH/810));
+ const width=viewW/scale,height=viewH/scale,xr=range(x-safe.left/scale,r-safe.right/scale),yr=range(y-safe.top/scale,b-safe.bottom/scale);
+ const hero=targets.find(t=>t.id==='hero')||targets[0];
+ return clampCamera({x:desktop?(xr[0]+xr[1])/2:hero.anchor[0]-(safe.left+safe.right)/2/scale,y:desktop?(yr[0]+yr[1])/2:hero.anchor[1]-(safe.top+safe.bottom)/2/scale,width,height,scale,safe,xr,yr,desktop});
 }
+export function clampCamera(c){return {...c,x:clamp(c.x,...c.xr),y:clamp(c.y,...c.yr)};}
+export function projectedBounds(t,c){const [x,y,w,h]=t.bounds;return {left:(x-c.x)*c.scale,top:(y-c.y)*c.scale,right:(x+w-c.x)*c.scale,bottom:(y+h-c.y)*c.scale};}
+export function targetFits(t,c){const a=projectedBounds(t,c),s=c.safe,e=.01;return a.left>=s.left-e&&a.top>=s.top-e&&a.right<=s.right+e&&a.bottom<=s.bottom+e;}
+export function focusTarget(t,c){if(targetFits(t,c))return c;const [x,y,w,h]=t.bounds,s=c.safe;return clampCamera({...c,x:x+w/2-(s.left+s.right)/2/c.scale,y:y+h/2-(s.top+s.bottom)/2/c.scale});}
+export function safePoint(x,y,s){return x>=s.left&&x<=s.right&&y>=s.top&&y<=s.bottom;}
 export function cameraPoint(clientX,clientY,rect,camera,W=1672,H=941){
-  if(rect.width<=0||rect.height<=0||clientX<rect.left||clientY<rect.top||clientX>=rect.left+rect.width||clientY>=rect.top+rect.height)return null;
-  const x=camera.x+(clientX-rect.left)*camera.width/rect.width,y=camera.y+(clientY-rect.top)*camera.height/rect.height;
-  return x>=0&&y>=0&&x<W&&y<H?{x,y}:null;
+ if(rect.width<=0||rect.height<=0||clientX<rect.left||clientY<rect.top||clientX>=rect.left+rect.width||clientY>=rect.top+rect.height)return null;
+ const x=camera.x+(clientX-rect.left)*camera.width/rect.width,y=camera.y+(clientY-rect.top)*camera.height/rect.height;return x>=0&&y>=0&&x<W&&y<H?{x,y}:null;
 }

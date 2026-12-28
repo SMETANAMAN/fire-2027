@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
-import { contain,scenePoint,frameScene,clampCamera,cameraPoint,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
+import { contain,scenePoint,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
 const dir=new URL('../site/showcase/',import.meta.url), m=validateManifest(JSON.parse(await readFile(new URL('scene.json',dir),'utf8')));
 // Minimal independent PNG RGBA 8-bit decoder for the generated mask fixtures.
 function pngAlpha(p){
@@ -57,24 +57,23 @@ test('compass replaces plaque and has isolated alpha without cord or halo',()=>{
 });
 
 
-test('full-bleed camera keeps desktop targets accessible and maps alpha after panning',()=>{
- const pick=makePicker(m,planes);
- for(const [w,h] of [[1920,1080],[1440,900],[1348,926],[2560,1080],[390,844],[844,390]]){
-  const c=frameScene(w,h);
-  assert.ok(c.x>=0&&c.y>=0&&c.x+c.width<=1672+.001&&c.y+c.height<=941+.001);
-  assert.ok(Math.abs(c.width/c.height-w/h)<.001);
-  const rect={left:0,top:0,width:w,height:h};
-  for(const t of m.targets){
-   const [x,y]=t.anchor;
-   const a=clampCamera({...c,x:x-c.width/2,y:y-c.height/2});
-   const px=(x-a.x)/a.width*w,py=(y-a.y)/a.height*h;
-   const p=cameraPoint(px,py,rect,a);
-   assert.ok(p&&Math.abs(p.x-x)<.001&&Math.abs(p.y-y)<.001,t.id);
-   assert.equal(pick(p)?.id,pick({x,y})?.id,t.id);
-  }
-  assert.equal(cameraPoint(-1,0,rect,c),null);
+test('safe camera: full target silhouettes inside desktop safe zone',()=>{
+ for(const [w,h] of [[1920,1080],[1440,900],[1348,926],[2560,1080],[1024,768],[1280,800],[900,600]]){
+  const c=frameScene(w,h,1672,941,m.targets);assert.ok(c.desktop);assert.ok(c.safe.left>=28&&c.safe.top>=24);assert.ok(Math.abs(c.width/c.height-w/h)<.001);
+  for(const t of m.targets)assert.ok(targetFits(t,c),t.id+' '+w+'x'+h+' '+JSON.stringify(projectedBounds(t,c)));
+  assert.ok(Math.abs(c.xr[0]-c.xr[1])<.001);assert.ok(Math.abs(c.yr[0]-c.yr[1])<.001);
  }
- const c=frameScene(1920,1080);
- assert.ok(c.width<1672&&c.height<941);
- for(const t of m.targets){const [x,y]=t.anchor;assert.ok(x>=c.x&&x<c.x+c.width&&y>=c.y&&y<c.y+c.height,t.id);}
+});
+test('safe camera: mobile targets can be fully focused with alpha alignment',()=>{
+ const pick=makePicker(m,planes);
+ for(const [w,h,device] of [[390,844,{top:47,bottom:34}],[320,568,{}],[844,390,{left:44,right:44,bottom:21}],[768,1024,{}]]){
+  const c=frameScene(w,h,1672,941,m.targets,device);assert.ok(!c.desktop);
+  assert.ok(c.safe.left>=(device.left||0)+16&&c.safe.top>=(device.top||0)+16);
+  for(const t of m.targets){
+   const a=focusTarget(t,c),[x,y]=t.anchor,px=(x-a.x)*a.scale,py=(y-a.y)*a.scale;
+   assert.ok(targetFits(t,a),t.id+' '+w+'x'+h);assert.ok(safePoint(px,py,a.safe),t.id);
+   const p=cameraPoint(px,py,{left:0,top:0,width:w,height:h},a);assert.ok(p&&Math.abs(p.x-x)<.001&&Math.abs(p.y-y)<.001,t.id);
+   assert.equal(pick(p)?.id,pick({x,y})?.id,t.id);
+  }assert.equal(safePoint(0,h/2,c.safe),false);
+ }
 });
