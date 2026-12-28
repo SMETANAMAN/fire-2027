@@ -2,9 +2,8 @@
 :is(#why,#understood,body dialog:not(#plate) button,#controls button,#controls a,#tools button){position:relative}
 :is(#author,#why,#understood,#home,#plate button,#controls button,#controls a,#side button,#tools button,#advance,dialog button){
  border:0!important;border-radius:2px!important;outline:none!important;
- background:linear-gradient(165deg,#3b2317,#25140e)!important;color:#f1d7a8!important;
  box-shadow:0 4px 12px #10040052!important;text-decoration:none!important;
- font-family:Book,Georgia,serif!important;transition:filter .16s ease!important
+ font-family:Book,Georgia,serif!important
 }
 :is(#author,#why,#understood,#home,#plate button,#controls button,#controls a,#side button,#tools button,#advance,dialog button)::after{
  content:""!important;display:block!important;position:absolute!important;inset:5px!important;
@@ -12,8 +11,6 @@
  opacity:.7!important;padding:0!important;border:0!important;border-radius:0!important;
  background:linear-gradient(135deg,currentColor 4px,transparent 4.6px) left top/8px 8px no-repeat,linear-gradient(-45deg,currentColor 4px,transparent 4.6px) right bottom/8px 8px no-repeat!important
 }
-:is(#author,#why,#understood,#home,#plate button,#controls button,#controls a,#side button,#tools button,#advance,dialog button):enabled:hover,
-:is(#author,#controls a):hover{filter:brightness(1.33)!important}
 :is(#author,#why,#understood,#home,#plate button,#controls button,#controls a,#side button,#tools button,#advance,dialog button):focus-visible{outline:2px solid #f0d099!important;outline-offset:2px!important}
 #plate button,#why,#home,dialog button{min-width:44px;min-height:44px}
 #advance{padding:8px 16px!important}
