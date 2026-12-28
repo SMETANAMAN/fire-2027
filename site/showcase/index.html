@@ -4,7 +4,9 @@
 #safe-probe{position:absolute;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#safe-guide{position:absolute;pointer-events:none;z-index:2;border:1px dashed #e0bc7c;outline:1px solid #19120d99}#safe-guide span{position:absolute;top:0;left:0;background:#201912e0;padding:4px 7px;color:#f0d5a6;font-size:11px}
 
 @font-face{font-family:Book;src:url('../serif.ttf') format('truetype');font-display:swap}
-#headline-shadow{position:fixed;inset:0 0 auto;height:var(--header-end,120px);z-index:4;pointer-events:none;background:linear-gradient(180deg,#080605 0%,rgba(8,6,5,.97) 26%,rgba(8,6,5,.78) 65%,rgba(8,6,5,0) 100%)}
+.edge-shadow{position:fixed;left:0;right:0;height:var(--fade-depth,160px);z-index:4;pointer-events:none;background:linear-gradient(180deg,#080605 0%,rgba(8,6,5,.91) 12%,rgba(8,6,5,.68) 28%,rgba(8,6,5,.37) 48%,rgba(8,6,5,.13) 72%,rgba(8,6,5,0) 100%)}
+#headline-shadow{top:0}#bottom-shadow{bottom:0;transform:scaleY(-1)}
+#intro-cover #acrylic{width:100%;height:100%;display:block;pointer-events:none}
 #headline{position:fixed;left:0;top:var(--headline-top,18px);width:100%;z-index:8;margin:0;padding:0;pointer-events:none;text-align:center;color:#ffebc3;font:400 var(--headline-font,32px)/var(--headline-line,34.56px) Book,Georgia,serif;text-shadow:0 2px 6px #000,0 2px 16px #000;transform-origin:50% 50%;visibility:hidden}
 #headline.ready{visibility:visible}#headline .line{display:block;width:max-content;max-width:none;margin:auto;white-space:pre}#headline .letter{display:inline}
 #intro-cover{position:fixed;inset:0;width:100%;height:100%;z-index:7;display:block;margin:0;padding:0;border:0;background:#080605;cursor:pointer;overflow:hidden;touch-action:manipulation}
@@ -17,14 +19,14 @@ body.entering #debug,body.entering #debug-info,body.entering #status,body.enteri
 @media(max-width:899px),(max-height:499px){#debug{top:auto;bottom:calc(env(safe-area-inset-bottom) + 4px);left:8px;font-size:11px;padding:4px 7px}#debug-info{top:auto;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:10px}#pan-hint{font-size:11px;padding:4px 7px}}
 @media(prefers-reduced-motion:reduce){#intro-cover,#intro-seal,#intro-hint{display:none}#headline{visibility:visible}}
 </style>
-<body class="entering"><div id="safe-probe"></div><div id="headline-shadow" aria-hidden="true"></div>
+<body class="entering"><div id="safe-probe"></div><div id="headline-shadow" class="edge-shadow" aria-hidden="true"></div><div id="bottom-shadow" class="edge-shadow" aria-hidden="true"></div>
 <h1 id="headline" aria-label="А какой подвиг вы мечтаете совершить в новом году?">А какой подвиг вы мечтаете совершить в новом году?</h1>
-<button id="intro-cover" aria-label="Пропустить вступление"></button>
+<button id="intro-cover" aria-label="Пропустить вступление"><canvas id="acrylic" aria-hidden="true"></canvas></button>
 <svg id="intro-seal" viewBox="-110 -28 220 56" aria-hidden="true"><path fill="currentColor" d="M-109 0-31-.7-31 .7ZM109 0 31-.7 31 .7ZM0-26 4-6 15-15 6-4 26 0 6 4 15 15 4 6 0 26-4 6-15 15-6 4-26 0-6-4-15-15-4-6Z"/></svg>
 <div id="intro-hint" aria-hidden="true">Нажмите, чтобы пропустить</div>
 <div id="stage" inert><canvas id="scene" aria-label="Аналитическая витрина. Перемещайте сцену перетаскиванием или стрелками клавиатуры."></canvas><div id="safe-guide" hidden><span>Безопасная зона</span></div><div id="tooltip" hidden></div><div id="pan-hint" hidden>← Перемещайте витрину →</div><div id="keys" class="shortcuts"></div></div>
 <button id="debug" disabled aria-pressed="false" aria-label="Показать сетку" title="Отладочная сетка (G)">Сетка</button>
-<div id="debug-info">FIRE-007 · 1672 × 941</div>
+<div id="debug-info">FIRE-008 · 1672 × 941</div>
 <footer id="status" class="loading" role="status">Загрузка аналитической композиции…</footer>
 <dialog id="detail"><h2 id="detail-title"></h2><p>Зона и альфа-канал определены. Содержание и итоговое художественное решение будут подключены отдельными патчами.</p><button id="dismiss">Закрыть</button></dialog>
-<script type="module" src="intro.mjs?v=fire007"></script><script type="module" src="scene.mjs?v=fire007"></script></body></html>
+<script type="module" src="intro.mjs?v=fire008"></script><script type="module" src="scene.mjs?v=fire008"></script></body></html>

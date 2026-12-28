@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
-import { contain,scenePoint,headlineLayout,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,registerBleed,pickWithRegisterBleed,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
+import { contain,scenePoint,headlineLayout,frameScene,clampCamera,cameraPoint,safePoint,targetFits,focusTarget,projectedBounds,registerBleed,fadeDepth,makePicker,sampleAlpha,validateManifest } from '../site/showcase/scene-core.mjs';
 const dir=new URL('../site/showcase/',import.meta.url), m=validateManifest(JSON.parse(await readFile(new URL('scene.json',dir),'utf8')));
 // Minimal independent PNG RGBA 8-bit decoder for the generated mask fixtures.
 function pngAlpha(p){
@@ -22,7 +22,7 @@ function pngAlpha(p){
 const planes=new Map();
 for(const t of m.targets)planes.set(t.mask,pngAlpha(await readFile(new URL(t.mask,dir))));
 test('canonical geometry and actual PNG alpha: 19 control points',()=>{
-  const pick=makePicker(m,planes),pts=[[742,419,'hero'],[350,306,'art'],[310,540,'method'],[1095,285,'tools'],[1163,502,'film'],[1493,388,'register'],[1437,631,'receipt'],[1315,835,'compass'],[801,766,null],[1245,799,null],[1210,796,null],[1383,873,null],[15,30,null],[1550,70,null],[380,595,null],[1060,576,null],[-1,0,null],[1672,20,null],[0,941,null]];
+  const pick=makePicker(m,planes),pts=[[742,419,'hero'],[350,306,'art'],[310,540,'method'],[1095,285,'tools'],[1163,502,'film'],[1493,388,null],[1513,631,'receipt'],[1315,835,'compass'],[801,766,null],[1245,799,null],[1210,796,null],[1383,873,null],[15,30,null],[1550,70,null],[380,595,null],[1060,576,null],[-1,0,null],[1672,20,null],[0,941,null]];
   for(const[x,y,k]of pts)assert.equal(pick({x,y})?.id??null,k,x+','+y);
 });
 test('scaling preserves master coordinates and rejects letterbox',()=>{
@@ -78,24 +78,26 @@ test('safe camera: mobile targets can be fully focused with alpha alignment',()=
  }
 });
 
-test('register bleed reaches viewport without moving canonical targets or capturing background',()=>{
- const t=m.targets.find(t=>t.id==='register'),p=m.layers.find(l=>l.id==='layer-register').primitive[0].points,pick=makePicker(m,planes);
+test('decorative register bleeds to the viewport; translated receipt retains alpha',()=>{
+ const p=m.layers.find(l=>l.id==='layer-register').primitive[0].points,pick=makePicker(m,planes);
+ assert.ok(!m.targets.some(t=>t.id==='register'));
  for(const [w,h] of [[1920,1080],[1363,936],[2560,1080],[3440,1440],[390,844]]){
   const c=frameScene(w,h,1672,941,m.targets),points=registerBleed(p,c);
   assert.ok(points[0][0]>c.x+c.width);
   assert.ok(points.at(-1)[0]>c.x+c.width);
   assert.deepEqual(points.slice(1,-1),p);
-  assert.ok(targetFits(t,focusTarget(t,c)));
  }
- for(const x of [1672,1800,2600]){
-  assert.equal(pickWithRegisterBleed(pick,{x,y:400})?.id,'register');
-  assert.equal(pickWithRegisterBleed(pick,{x,y:120}),null);
-  assert.equal(pickWithRegisterBleed(pick,{x,y:900}),null);
- }
- assert.equal(pickWithRegisterBleed(pick,{x:1437,y:631})?.id,'receipt');
- assert.equal(pickWithRegisterBleed(pick,{x:1315,y:835})?.id,'compass');
+ assert.equal(pick({x:1600,y:350}),null);
+ assert.equal(pick({x:1513,y:631})?.id,'receipt');
+ assert.equal(pick({x:1315,y:835})?.id,'compass');
 });
-
+test('fade depth reserves bottom clearance and is symmetric in CSS',async()=>{
+ const html=await readFile(new URL('index.html',dir),'utf8');
+ assert.match(html,/#bottom-shadow\{bottom:0;transform:scaleY\(-1\)\}/);
+ for(const [w,h] of [[1920,1080],[390,844],[844,390]]){
+  const c=frameScene(w,h,1672,941,m.targets);assert.ok(h-c.safe.bottom>=fadeDepth(w,h)*.4-.001);
+ }
+});
 test('headline safe band and bottom click clearance: desktop and compact',()=>{
  for(const [w,h,device] of [[1920,1080,{}],[1363,936,{}],[1024,768,{}],[900,600,{}],[3440,1440,{}],[390,844,{top:47,bottom:34}],[320,568,{}],[844,390,{left:44,right:44}],[768,1024,{}]]){
   const header=headlineLayout(w,h,device),c=frameScene(w,h,1672,941,m.targets,device);
