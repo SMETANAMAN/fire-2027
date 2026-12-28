@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Год Огня — техническая сцена</title><link rel="preload" href="../serif.ttf" as="font" type="font/ttf" crossorigin>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Год Огня — Витрина</title><link rel="preload" href="../serif.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 :root{color-scheme:dark;font:14px system-ui,sans-serif;color:#f4e8d4;background:#302922}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100dvh}#stage{position:fixed;inset:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#tooltip{position:absolute;pointer-events:none;z-index:2;padding:7px 12px;background:#18100ddd;color:#fae8c9;transform:translate(-50%,-100%);white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}#debug{position:fixed;top:var(--safe-top,24px);left:var(--safe-left,24px);z-index:4;opacity:.55;background:#201912c9;border:1px solid #8b75554a;padding:7px 10px;font-size:12px;color:#eee0c8}#debug:hover,#debug:focus-visible,body.debug #debug{opacity:1}#debug-info{position:fixed;right:var(--safe-right,24px);top:var(--safe-top,24px);z-index:4;background:#18100ddd;color:#f4e8d4;padding:7px 10px;font-size:12px}#status{position:fixed;bottom:var(--safe-bottom,24px);left:var(--safe-left,24px);max-width:calc(100% - 24px);z-index:4;background:#18100ddd;color:#f4e8d4;padding:7px 10px;font-size:12px;pointer-events:none}#debug-info,#status{visibility:hidden}#status.loading,body.debug #debug-info,body.debug #status{visibility:visible}#pan-hint{position:absolute;pointer-events:none;bottom:var(--safe-bottom,24px);left:50%;transform:translateX(-50%);z-index:2;color:#e9d7b5;background:#201912c9;padding:6px 10px;white-space:nowrap;font-size:12px}.shortcuts{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;color:inherit;background:#28201b;border:1px solid #765f4e;padding:7px 12px;cursor:pointer}button:focus-visible{outline:2px solid #ffd574}#keys{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}#keys:focus-within{position:fixed;z-index:3;width:auto;height:auto;max-width:calc(100% - 24px);overflow:visible;clip-path:none;left:var(--safe-left,24px);top:calc(var(--safe-top,24px) + 44px);background:#18100d;padding:8px}dialog{max-width:min(86vw,440px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 48px);overflow:auto;border:1px solid #765f4e;padding:20px;background:#211812;color:inherit}dialog::backdrop{background:#0008}[hidden]{display:none!important}
 #safe-probe{position:absolute;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#safe-guide{position:absolute;pointer-events:none;z-index:2;border:1px dashed #e0bc7c;outline:1px solid #19120d99}#safe-guide span{position:absolute;top:0;left:0;background:#201912e0;padding:4px 7px;color:#f0d5a6;font-size:11px}
@@ -24,9 +24,25 @@ body.entering #debug,body.entering #debug-info,body.entering #status,body.enteri
 <button id="intro-cover" aria-label="Пропустить вступление"><canvas id="acrylic" aria-hidden="true"></canvas></button>
 <svg id="intro-seal" viewBox="-110 -28 220 56" aria-hidden="true"><path fill="currentColor" d="M-109 0-31-.7-31 .7ZM109 0 31-.7 31 .7ZM0-26 4-6 15-15 6-4 26 0 6 4 15 15 4 6 0 26-4 6-15 15-6 4-26 0-6-4-15-15-4-6Z"/></svg>
 <div id="intro-hint" aria-hidden="true">Нажмите, чтобы пропустить</div>
-<div id="stage" inert><canvas id="scene" aria-label="Аналитическая витрина. Перемещайте сцену перетаскиванием или стрелками клавиатуры."></canvas><div id="safe-guide" hidden><span>Безопасная зона</span></div><div id="tooltip" hidden></div><div id="pan-hint" hidden>← Перемещайте витрину →</div><div id="keys" class="shortcuts"></div></div>
-<button id="debug" disabled aria-pressed="false" aria-label="Показать сетку" title="Отладочная сетка (G)">Сетка</button>
-<div id="debug-info">FIRE-008 · 1672 × 941</div>
-<footer id="status" class="loading" role="status">Загрузка аналитической композиции…</footer>
-<dialog id="detail"><h2 id="detail-title"></h2><p>Зона и альфа-канал определены. Содержание и итоговое художественное решение будут подключены отдельными патчами.</p><button id="dismiss">Закрыть</button></dialog>
-<script type="module" src="intro.mjs?v=fire008"></script><script type="module" src="scene.mjs?v=fire008"></script></body></html>
+<div id="stage" inert><div id="rail"><svg id="map" viewBox="0 0 1672 941"><image href="master.webp" width="1672" height="941"/></svg></div><div id="tooltip" hidden></div><div id="pan-hint" hidden>← Перемещайте витрину →</div></div>
+<button hidden id="debug">Сетка</button>
+<section hidden id="room"><button id="home">← К витрине</button><main></main></section>
+<style>
+#stage{background:#100b08 url(master.webp) center/cover}
+#rail{position:absolute;inset:0;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(26px) brightness(.42)}
+#map{flex:none;margin:auto;display:block}
+#map path{fill:transparent;cursor:pointer;outline:none}
+#map path:hover,#map path:focus-visible{fill:#ffdb892b;stroke:#ffe1a6;stroke-width:2}
+body.debug path{fill:#fac35744!important;stroke:gold}
+#room{position:fixed;inset:0;background:radial-gradient(ellipse at center,#362318,#0d0907 85%);z-index:12;display:grid;place-items:center;font:20px/1.5 Book,Georgia,serif}
+#home{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);z-index:2;font-size:16px;border-radius:24px}
+main{width:100%;height:calc(100dvh - 64px - env(safe-area-inset-top));margin-top:calc(64px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+main img,main video{min-height:0;max-height:100%;max-width:96%;object-fit:contain}
+main img{cursor:pointer;box-shadow:0 12px 36px #0008}
+main video,iframe{width:100%;height:100%;border:0}
+article{width:min(80vw,550px);overflow:auto;padding:20px 0 50px}
+h2{font-weight:400;font-size:clamp(28px,5vw,48px);line-height:1.1;color:#ffd69c}
+#pan-hint{z-index:6}
+body.switching #intro-cover{display:block!important;z-index:20;cursor:wait}
+</style>
+<script type="module" src="gallery.mjs?v=9"></script></body></html>
