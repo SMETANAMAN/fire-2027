@@ -181,7 +181,7 @@ button:before,a:before{content:'';position:absolute;inset:0;pointer-events:none;
 #intro.story #skip{color:#c2bfba}
 #cue{position:fixed;pointer-events:none;top:calc(50% + var(--sheet)*.46);left:calc(50% + var(--sheet)*.43);width:clamp(74px,calc(var(--sheet)*.23),130px);transform:translate(-100%,-50%);filter:drop-shadow(0 1px 3px #261505)}
 #cue svg{width:100%;display:block;opacity:0}
-body:has(#intro[hidden]) #cue svg{animation:gesture 2.5s 3s 3 ease-in-out}
+body:has(#intro[hidden]) #cue svg{animation:gesture 2.5s 2s 3 ease-in-out}
 @keyframes gesture{0%,85%,100%{opacity:0;transform:translateX(0)}18%{opacity:.9}58%{opacity:.78;transform:translateX(-30%)}74%{opacity:0;transform:translateX(-33%)}}
 body #controls #cue{pointer-events:none}
 #desk:focus-visible{outline-offset:-4px}
@@ -219,7 +219,7 @@ body:has(#intro:not(.story):not([hidden])) :is(#desk,#film,#air){visibility:hidd
 #intro #logo{transform:translateX(-50%) scale(.7);transform-origin:50% 0}
 #cue svg{scale:1.16;filter:drop-shadow(0 1px 2px #2a1009)}
 #cue{width:clamp(65px,calc(var(--sheet)*.23),130px)}
-@media(prefers-reduced-motion:reduce){body:has(#intro[hidden]) #cue svg{opacity:0;animation:showHint .01s 3s forwards!important}@keyframes showHint{to{opacity:.85}}}
+@media(prefers-reduced-motion:reduce){body:has(#intro[hidden]) #cue svg{opacity:0;animation:showHint .01s 2s forwards!important}@keyframes showHint{to{opacity:.85}}}
 body:has(#edit:not([hidden])) h1{visibility:hidden}
 @media(min-width:900px) and (min-height:650px){
  #controls #edit textarea,#controls #edit input{left:var(--pen-x);width:calc(var(--sheet)*.72);transform:translateX(-50%);opacity:var(--pen-opacity)}
@@ -263,8 +263,13 @@ body.quiet #side button{pointer-events:none}
 #intro.story #tools,#intro:not(.story) #advance{display:none}
 #advance,#advance:hover,#advance:active{position:absolute;z-index:2;right:4vw;bottom:max(3dvh,env(safe-area-inset-bottom));background:transparent;color:#d0c7b5;box-shadow:none;opacity:1;transition:none;animation:none;transform:none;scale:1;font:19px Book,Georgia,serif;min-height:44px;text-shadow:0 1px 5px #000}
 #advance:before,#advance:after{display:none}
-#cue{top:calc(50% + var(--sheet)*.46 + 3.1dvh)}
-html,body{background:#000}body:before,body:after,#film,#air{display:none!important}</style>
+#cue{top:calc(50% + var(--sheet)*.46)}
+html,body{background:#000}body:before,body:after,#film,#air{display:none!important}
+/* FIRE-012 — a centered postcard with no extra headline or eye control. */
+body:has(#intro[hidden]) h1,#eye{display:none!important}
+body:has(#intro[hidden]){--baseline:calc(100dvh - max(30px,calc(env(safe-area-inset-bottom) + 24px)))}
+#controls #edit textarea,#controls #edit input{left:var(--pen-x,50%);width:calc(var(--sheet)*.69);transform:translate(-50%,-50%)}
+</style>
 <section id=intro hidden><canvas id=wash></canvas><div id=verse aria-hidden=true></div><video muted playsinline preload=none></video><img id=logo src="logo.svg" alt="Школа Дела"><div class=row id=tools><button id=sound aria-label="Включить звук" title="Включить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M3 12H9L17 5V27L9 20H3Z"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="off" d="M21 12L29 20M29 12L21 20"/><path class="on" d="M21 11Q26 16 21 21M25 7Q34 16 25 25"/></g></svg></button><button id=skip>Пропустить</button></div><button id=advance>К открытке</button></section>
 <div id=error role=status></div>
 <h1>А какой подвиг вы мечтаете совершить в новом году?</h1>
@@ -520,7 +525,7 @@ desk.addEventListener('pointermove',e=>{
 });
 desk.addEventListener('pointerleave',()=>approach(0));
 
-function available(h){return h*.897}
+function available(h){return Math.max(80,h-2*Math.max(48,h*.07))}
 function leaveEditor(){
  if(!editing)return;
  document.activeElement.blur();editing=false;preview=false;cancelAnimationFrame(anim);validate();paint();keyboard()
@@ -548,26 +553,23 @@ function scene(){relight();
  if(!gpu)gc.clearRect(0,0,sheet.width,sheet.height);
  let a=Math.min(w*.94,available(h)*.707),b=Math.min(w*.475,available(h)*.707),width=a+(b-a)*p;
  const k=focusLevel*p*p;
- const desktop=w>=900&&h>=650;
- const base=Math.min(h-30,(h+w*.425)/2);
- const below=w<=650&&h>=650&&w/h<=.6;
- const room=base-(below?42:h<=540?130:198);
- const topMargin=Math.max(14,h*.045);
- const zoomWidth=Math.min(w*.975,h*.795,1748/Math.min(devicePixelRatio,1.5));
- const fitted=Math.max(b,zoomWidth);
+ const wide=w>=700&&w/h>=1.15;
  const visible=window.visualViewport;
  const keyboardUp=editing&&visible&&visible.height<h-60;
- const textY=keyboardUp?visible.offsetTop+visible.height*.41:Math.min(h*.5,base-Math.max(94,.18*fitted));
- const center=keyboardUp?textY+fitted*.105:Math.max(topMargin+fitted*.707,textY+fitted*.1);
- width+=k*(Math.max(b,zoomWidth)-width);
- camX=-.51*k;camY=(k*(center-h*.5)+(1-k)*h*.031)/width;
+ const zoomWidth=wide?b:Math.min(w*.94,(keyboardUp?visible.height:h)*.66,1748/Math.min(devicePixelRatio,1.5));
+ const fitted=keyboardUp?Math.min(w*.94,visible.height*.66):Math.max(b,zoomWidth);
+ width+=k*(fitted-width);
+ const center=keyboardUp?visible.offsetTop+visible.height*.47:h*.5;
+ camX=-(wide&&!keyboardUp?0:.51)*k;
+ camY=k*(center-h*.5)/width;
  if(editing){
-  document.body.style.setProperty('--text-y',textY+'px');
-  document.body.style.setProperty('--sign-y',keyboardUp?textY+visible.height*.245:Math.min(base-58,textY+Math.max(55,.206*fitted))+'px');
-  document.body.style.setProperty('--pen-width',fitted+'px');
+  const pageY=h*.5+width*camY;
+  document.body.style.setProperty('--text-y',(pageY-width*.12)+'px');
+  document.body.style.setProperty('--sign-y',(pageY+width*.19)+'px');
+  document.body.style.setProperty('--pen-width',width+'px');
   fitText();
   document.body.style.setProperty('--pen-x',w*.5+width*(.51+camX)+'px');
-  document.body.style.setProperty('--pen-y',h*.5+width*camY+'px');
+  document.body.style.setProperty('--pen-y',pageY+'px');
   document.body.style.setProperty('--pen-opacity',String(clamp(k*2.2-.55)))
  }
  if((p===0||p===1)&&width!==sheetWidth){sheetWidth=width;document.body.style.setProperty('--sheet',width+'px')}

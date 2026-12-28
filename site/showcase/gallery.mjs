@@ -1,3 +1,4 @@
+import {makeLighting} from './lighting.mjs?v=12';
 import {headlineLayout,fadeDepth} from './scene-core.mjs?v=fire008';
 const $=id=>document.getElementById(id),title=$('headline'),cover=$('intro-cover'),seal=$('intro-seal'),hint=$('intro-hint'),stage=$('stage'),wash=$('acrylic'),wc=wash.getContext('2d');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,7 +112,7 @@ else {
  document.fonts?.ready.then(()=>{if(!finished){dimensions();apply(last);}});
 }
 
-const map=$('map'),rail=$('rail'),room=$('room'),main=room.querySelector('main'),tip=$('tooltip');
+const map=$('map'),world=$('scene-world'),rail=$('rail'),room=$('room'),main=room.querySelector('main'),tip=$('tooltip');
 const objects=[
 ['art','Художественная концепция','M189 214L283 213Q286 239 307 228L304 213 468 212 465 415 182 417Z'],
 ['method','Методология','M178 447L304 451Q307 481 326 469L322 452 477 457 468 636H350Q318 637 319 683L161 681Z M335 683V668Q335 652 352 652H466L464 686Z'],
@@ -125,7 +126,7 @@ let busy=false,current;
 function fit(){
  const w=rail.clientWidth,h=rail.clientHeight;
  const scale=w>=900&&h>=500?Math.min(w/1672,h/941):Math.min(h/941,Math.max(w/1672,Math.min(h/941,w/470)));
- map.style.width=1672*scale+'px';map.style.height=941*scale+'px';
+ world.style.width=1672*scale+'px';world.style.height=941*scale+'px';
  rail.scrollLeft=687*scale-w/2;$('pan-hint').hidden=rail.scrollWidth<=w+2;
 }
 fit();addEventListener('resize',fit);
@@ -184,6 +185,7 @@ const notes={
 const book=document.createElement('iframe'),movie=document.createElement('video');
 room.inert=true;room.setAttribute('aria-hidden','true');
 const master=new Image();master.src='master.webp';
+const lighting=makeLighting(world,$('scene-light'),master);
 const prepared=new Promise((resolve,reject)=>{
  addEventListener('message',e=>{
   if(e.source!==book.contentWindow||e.origin!==location.origin)return;
@@ -191,11 +193,11 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=11';main.append(book);
+ book.title='Открытка';book.src='write.html?v=12';main.append(book);
  book.onerror=reject
 });
 movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
-movie.src='../intro.mp4';movie.onended=back;main.append(movie);
+movie.src='../intro.mp4?v=12';movie.onended=back;main.append(movie);
 const pages={};
 for(const [id,body] of Object.entries(notes)){
  const a=document.createElement('article'),h=document.createElement('h2');
@@ -206,7 +208,7 @@ const filmReady=new Promise(resolve=>{
  movie.addEventListener('loadeddata',resolve,{once:true});movie.addEventListener('error',resolve,{once:true});
  setTimeout(resolve,4500)
 });
-Promise.all([master.decode(),prepared,filmReady,document.fonts.ready]).then(()=>{
+Promise.all([master.decode(),prepared,filmReady,document.fonts.ready,lighting.prepared]).then(()=>{
  loaded=true;
  if(!pending)return;
  if(skipping||motion.matches)finish();
@@ -225,13 +227,13 @@ function openRoom(id){
    book.hidden=false;book.contentWindow.prepareCard(id)
   }else if(id==='film')movie.hidden=false;
   else pages[id].hidden=false;
-  room.hidden=false;room.removeAttribute('aria-hidden')
+  lighting.setActive(false);room.hidden=false;room.removeAttribute('aria-hidden')
  },true)
 }
 function back(){
  if(room.hidden||busy)return;
  movie.pause();
- change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true')},false)
+ change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true');lighting.setActive(true)},false)
 }
 $('home').onclick=back;
 addEventListener('keydown',e=>{if(!finished)return;if(e.key==='Escape')back();if(room.hidden&&e.key==='g')document.body.classList.toggle('debug');if(room.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))rail.scrollLeft+=e.key==='ArrowRight'?120:-120})
