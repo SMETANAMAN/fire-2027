@@ -1,185 +1,146 @@
-# Год Огня / 2027 — производственные промпты витрины
-**Этап: утверждение ассетов для конкурсной версии.** Редакция 1.0.
+# Год Огня 2027 — производственные промпты витрины (FIRE-006)
 
-## 1. Что фиксируется
+## 1. Фиксация композиции
 
-Используем два изображения-референса:
+- A — утверждённая «Винтажная витрина проекта „Год Огня 2027“.png» (1672 × 941), уточнённая по технической сцене FIRE-006. Она задаёт геометрию, перекрытия и камеру.
+- B — кадр проморолика image(20261227-172327).webp: источник именно авторской киношной рисовки, светотени и фактур, не расположения предметов.
+- Не опускать, не приближать и не перестраивать сцену. Никаких новых кнопок, надписей на четырёх заметках, свитка справа сверху. Компас — единственный самостоятельный предмет-призыв; центральная открытка также открывается.
+- Касса — крупный предмет, выходящий вправо за кадр. Её прежний контур внутри кадра обязателен; за x=1672 продолжить корпус, не дорисовывать правую боковую стенку внутри кадра. Фейд сверху/справа пока не добавлять.
+- Промпт не гарантирует координат. Собирать мастер посредством масок, а не перегенерировать сцену для каждого предмета.
 
-- **A — «Винтажная витрина проекта „Год Огня 2027“.png»** (1672 × 941): утверждённый мастер-макет. Единственный источник расположения, размеров, ракурса и взаимных перекрытий предметов.
-- **B — image(20261227-172327).webp** (1968 × 908): кадр авторского ролика. Источник киношной стилистики, света, материалов и характера пространства. Не источник композиции нового кадра.
+## 2. Мастер-промпт (вставлять с A и B)
 
-**A определяет геометрию, B определяет художественную режиссуру.** Не смешивать эти роли. Удаление свитка справа сверху — единственное исключение в расположении объектов. Надписи на физических заметках, табличке кассы и чеке убираем: смысл открывается при наведении, фокусе или нажатии. Авторские надписи на настоящей открытке остаются частью изображения. Логотип ШДД и интерактивный компас остаются отдельными слоями. Табличка CTA удалена.
+> Edit reference A using reference B only for art direction and lighting. Lock every object, silhouette, perspective, camera position, overlap and relative scale to the approved technical composition, 1672 × 941 master pixels. Create an intimate, painterly cinematic frame of a real antique postcard shop, with the depth and sculptural contrast of practical fantasy-adventure film sets from the 1990s, as if photographed on 35mm film. Preserve the central upright postcard as the first and strongest accent. Secondary notes are illustrated paper objects without text, an old brass display rack holds them, the cash register at the right is deliberately cropped by the camera and continues outside the visible frame. Keep the hanging receipt, the eight-pointed guiding-star compass at its exact position, the existing oil lamp, books, quill, papers, dry branches, berries, cord, old wooden counter, and cool winter window. Remove the upper-right scroll completely and reconstruct what was behind it; no replacement decoration. No rectangular CTA, no text outside the original artwork, no invented logo. Preserve the original supplied cover artwork, including its authentic lettering, without recreating it. Warm directional tungsten light from upper left, cool muted winter fill from the right window. Deep contrasting sculptural shadows in espresso brown and cool near-black, believable falloff and readable detail; strong but restrained pools of warm light over the paper. Soft yet defined contact shadows, old brass oxidation and quiet edge highlights, natural paper fibres, aged wood and subtle optical grain. Hand-painted cinematic texture with material realism; no artificial outline, no plastic CGI, no HDR, no excessive bloom, no fantasy neon, no vignetting or right-edge fade yet, no blanket sepia, no modern UI, no added props. Exact initial composition, no change in framing.
 
-Нужна не «фэнтезийная витрина», а кадр из атмосферы авторского проморолика: физический мир, читаемый свет, сдержанная сказочность. В качестве художественного метода берём практические декорации приключенческого/сказочного кино 1990-х, а не узнаваемую декорацию какого-либо фильма.
+## 3. Координаты и размеры материалов
 
-## 2. Принцип получения ассетов
+X/Y — левый верхний угол в мастер-системе; W/H — габарит слоя в мастер-пикселях. В каждой строке указан **точный размер файла 2×** для рабочего экспорта без масштабирования деталей. Исходный слой может быть больше лишь при согласованном overscan. Генерировать в ближайшем доступном формате, затем совместить с мастер-маской и экспортировать точный прямоугольник, не деформируя предмет. Формат прозрачных объектов — PNG RGBA, финальная веб-оптимизация WebP alpha после монтажа. Все координаты в 1×.
 
-1. Сначала — **один утверждённый мастер-кадр без текста** на вспомогательных предметах. Получать его редактированием A с B, а не генерацией с нуля.
-2. Затем — выделять предметы и слои **из этого же кадра**. Генерация отдельных предметов с нуля допустима только для трудновосстановимой детали, которую необходимо вписать в неизменные границы.
-3. Пустая сцена должна содержать реконструированные участки за извлечёнными интерактивными предметами. Отдельный верхний слой перекрытий — передние латунные прутья, при необходимости крепления и контактные тени.
-4. В реальной открытке использовать уже утверждённый файл обложки `front.jpg` и её оригинальную геометрию. Не генерировать заново авторский рисунок, не менять надписи.
-5. Перед монтажом проверить все слои поверх мастер-кадра при одинаковом масштабе. Геометрия важнее удачной, но произвольной новой версии предмета.
+| Файл (слой) | Z | X, Y | W × H (1×) | Экспорт 2× | Альфа |
+|---|---:|---:|---:|---:|---|
+| scene_base.webp (основа и среда 0–3, рекомендуемый единый слой) | 0–3 | −768, −512 | 3208 × 1965 | 6416 × 3930 | нет |
+| interior.png (если разделяем фон) | 1 | 0, 0 | 1080 × 760 | 2160 × 1520 | да |
+| window.png (если разделяем фон) | 2 | 1062, 0 | 609 × 409 | 1218 × 818 | да |
+| table.png (если разделяем фон) | 3 | 0, 714 | 1671 × 226 | 3342 × 452 | да |
+| branch.png | 4 | 0, 0 | 610 × 316 | 1220 × 632 | да |
+| rack.png | 10 | 146, 105 | 1140 × 659 | 2280 × 1318 | да |
+| lamp.png | 12 | 0, 207 | 151 × 367 | 302 × 734 | да |
+| books_quill.png | 18 | 0, 559 | 337 × 341 | 674 × 682 | да |
+| papers.png | 19 | 221, 792 | 313 × 116 | 626 × 232 | да |
+| cord.png (layer-medallion, без дублирования компаса) | 20 | 1135, 744 | 410 × 196 | 820 × 392 | да |
+| note_art.png | 24 | 231, 211 | 248 × 188 | 496 × 376 | да |
+| note_tools.png | 24 | 967, 184 | 268 × 196 | 536 × 392 | да |
+| note_method.png | 25 | 174, 436 | 291 × 240 | 582 × 480 | да |
+| note_film.png | 25 | 1035, 413 | 262 × 189 | 524 × 378 | да |
+| hero_card.png | 30 | 560, 172 | 362 × 478 | 724 × 956 | да |
+| rack_front.png | 35 | 0, 0 | 1672 × 941 | 3344 × 1882 | да |
+| register.png (с запасом справа) | 40 | 1253, 160 | **1187 × 652** | **2374 × 1304** | да |
+| receipt.png | 41 | 1311, 463 | 269 × 333 | 538 × 666 | да |
+| compass.png | 50 | 1245, 799 | 139 × 76 | 278 × 152 | да |
+| logo.svg | 60 | 712, 21 | 259 × 58 | вектор | да |
 
-Источник для каждого последующего промпта — **утверждённый обновлённый мастер-кадр**. Для локальных редакций выделять маской только целевой предмет. Не выполнять все локальные правки по очереди над целым кадром: это накапливает дрейф геометрии.
+Запас фона: 768 px слева/справа, 512 px сверху/снизу. Внутренний мастер на расширенном холсте начинается в (768, 512). Касса: канонический размер внутри мастера 419 × 652, справа запас 768 px; её оригинальные пиксели — первые 419 px в слое 1×, затем продолжение. Не менять левый контур, высоту, чек и перспективу. Для экстремальных соотношений сторон потребуется проверка запаса или отдельный режим продолжения границы. Это спецификация будущих художественных слоёв, не требование менять канонические границы камеры.
 
-## 3. Общий мастер-промпт (полностью самостоятельный)
+Допустим более лёгкий MVP: объединить неподвижные слои 0–20 в единый фон с overscan; тогда не накладывать эти же предметы повторно. Передние перекрытия и семь активных объектов плюс отдельный чек всё равно экспортировать отдельно. Логотип — использовать утверждённый вектор, не генерировать.
 
-> EDIT the supplied approved composition A using image B solely as the cinematography and material reference. Create a single cinematic still of an old postcard shop counter in a restrained, practical-set 1990s fantasy-adventure film aesthetic. Keep the camera, lens perspective, image framing, all object silhouettes, their relative scale, exact screen-space placement, all overlaps and the depth relationships of composition A locked. The output must be a 16:9 frame matching A; do not widen, crop, zoom, recenter or reorganize the scene.
->
-> Preserve the central upright postcard as the dominant subject, the three-dimensional brass rack with subdued supporting landscape postcards, the upper-left illustrated art note, lower-left process note, upper-right diegetic tools note, lower-right filmstrip note, the antique brass cash register and its hanging paper receipt on the right, the oil lamp on the left, branches with berries at the top left, books, inkwell and quill at the bottom left, scattered paper and the eight-pointed star medallion with its cord at the lower right. Keep the window and cool wintry street in the existing position. Remove the bottom brass CTA plaque and the small scroll in the extreme upper-right corner, carefully reconstruct the window and its surrounding atmosphere behind it. Do not replace it with anything.
->
-> The four secondary cards, the cash register's nameplate, the exposed receipt must contain NO readable lettering, numbers, titles or pseudo-writing. Use meaningful drawings instead: mountain, traveler and eight-pointed guiding star on the concept note; a folding postcard construction and a few diagrammatic arrows on the process note; small unlettered graphic tool emblems on the tools note; a dark film frame with punched sprocket holes and a simple play motif on the film note. Leave the receipt as a paper object with a few subtle printed rules and the eight-pointed star seal but no copy. The primary postcard itself is the original designed artifact; preserve its existing illustration and title, do not reinterpret or regenerate them. Reserve the logo space at the top for a digital overlay; do not paint a logo or CTA lettering into the scene.
->
-> Reinterpret ONLY materials, lighting, surface rendering and the filmic tone. The new image should look more like a shot of a real built film set than digitally rendered fantasy key art. Use a low-key warm tungsten lamp on the left and muted cold blue-grey winter daylight from the right window, deep but readable brown and blue-black shadows, subtle warm bounce, restrained optical bloom at genuinely bright edges, natural highlight rolloff and convincing contact shadows. Old dull brass with patina, small scratches and fingerprints; dark aged wood with coherent natural grain; slightly uneven matte cream paper with visible fibres and worn edges. Keep detail focused on the main postcard; secondary objects slightly softer but recognizable. Gentle 35 mm film grain, subtle halation, modest lens softness rather than digital sharpness; restrained color separation, not exaggerated teal-orange grading. The eight-pointed guiding star is the symbolic visual accent, not a decorative logo or magical visual effect.
->
-> No new props, no characters in the foreground, no spectacular god rays, no neon, no glowing outlines, no synthetic polished gold, no plastic CGI, no embossed UI, no game HUD, no modern interface panels, no large bokeh circles, no excessive texture noise, no heavy sepia wash, no painterly smearing, no HDR oversaturation. Match the intimate cinematic shadow and believable materials of reference B without copying its framing. Render the entire shot.
+## 4. Общий суффикс для каждого локального промпта
 
-### Общий стилевой суффикс для локальных правок
+Добавлять к каждому промпту ниже, используя один и тот же утверждённый мастер как вход. Числа в таблице — размеры экспорта; локальная генерация не должна менять исходную плоскость или контур.
 
-Добавлять следующий блок к каждому промпту из раздела 4; к промптам извлечения слоёв из раздела 5 его добавлять только при реальной необходимости дорисовки. При чистом вырезании нельзя изменять цвет/стиль уже утверждённого кадра.
+> Edit ONLY the masked object in the supplied approved master. Preserve its exact screen-space silhouette, position, size, perspective, existing overlap and camera. Match the handmade cinematic visual language of the original promo: 1990s practical-set fantasy cinematography, strong directional warm light, cool window fill, contrasting soft-edged dark shadows, warm-brown blacks, tactile surfaces, restrained 35mm film grain, realistic contact shadows. No visual effects that obscure the object, no digitally rendered gloss, no UI styling, no new decor, no lettering or pseudo-text, no logo, no frame around the image. Preserve all unmasked pixels. Export at the specified aspect ratio with true transparent alpha where required; no baked checkerboard, no opaque background, no arbitrary rotation, no added padding.
 
-> Match the approved master frame exactly: same camera, foreshortening, perspective, footprint, silhouette, overlaps, light direction and material treatment. Practical 1990s fantasy-adventure film set, warm tungsten against cool window daylight, readable low-key shadows, worn matte paper, subdued patinated brass, believable contact shadows, subtle 35 mm grain. Restrained and tactile, without modern digital UI styling. Do not move, resize, rotate or restyle any other object. No new objects. No words, numbers, pseudo-text, watermarks or extra ornaments in the edited area unless explicitly requested. Preserve the original canvas framing.
+## 5. Индивидуальные промпты
 
-## 4. Локальные промпты по ассетам
+### 01 — scene_base.webp / чистая среда
 
-Здесь описаны **художественные коррекции**. Если предмет уже получился в общем кадре, этот промпт не надо выполнять повторно: сразу извлекаем существующий предмет.
+> Remove the foreground objects, display rack, cards, register and receipt from the locked master, revealing a continuous old postcard shop interior underneath. Retain the existing camera, the dark wooden furniture and architecture on the left, the cold winter window to the upper right, the exact perspective of the worn wooden table in the foreground. Reconstruct only hidden parts; preserve real wood-grain direction, practical warm lamp illumination, clear deep shadows and cool daylight separation. Outpaint beyond the original frame with the same geometry and materials for responsive overscan, without changing the original frame or creating new props. No foreground silhouettes, no texts, no signs, no additional furniture, no seams, no black bars. No fade.
 
-### 01. Интерьер, окно и улица — `scene_base.webp`
+### 02 — interior.png (необязательный отдельный слой)
 
-> In the supplied locked master composition, refine only the existing background: the dark wooden shop interior on the left, the existing window frame at the upper and right side, and the cold winter street beyond the glass. Keep the rack, postcards, lamp, cash register, tabletop, foreground objects and their occlusion exactly in place. Replace the upper-right scroll with the continuation of the same glass, window frame or shadow it covers; do not add a replacement object. The shop is intimate and slightly dark, the outside street diffuse and quiet. Preserve the existing softly blurred distant human silhouettes and small warm shop-window lights outside; no new foreground characters. Natural optical softness, subtle winter haze, muted blue-grey exterior and deeply shaded brown interior. No painted lettering or integrated interface.
+> Isolate the existing dark shop interior, cabinets and wall geometry, restoring only areas hidden behind the extracted rack. Keep the original vanishing lines, timber structure, desaturated tobacco-brown wood, subtle scratches, deep sculptural shadows and quiet warm side light. No window, tabletop objects or new architecture. Match the base perfectly.
 
-### 02. Латунный стенд и фоновые открытки — `rack`
+### 03 — window.png (необязательный отдельный слой)
 
-> Refine only the existing metal postcard display rack and the muted landscape cards already nested behind the actual interactive cards. Preserve every horizontal and vertical rod, their intersections, original tiers, screen locations, the number and placement of the visible backing cards, foreground rail occlusions and their shadow relationships. Brass is aged, darkened and imperfect rather than uniformly polished; its thin edges reflect the warm lamp only where physically justified. Subdued paper illustrations of mountain ranges, quiet wintry woodland and distant historic architecture, with no legible lettering. They support the main card instead of competing with it. No extra tiers, cards or new geometry.
+> Preserve the existing upper-right shop window, its frame and wintry exterior in the same perspective. Restrained steel-blue winter light, soft distant architecture or existing street forms, natural optical haze and a few distant warm points only where present in the reference. Reconstruct the area of the removed scroll; no substitute object, no new snowfall, no bright city signs, no text. Keep it a background accent.
 
-**Направление:** фоновые открытки остаются декорациями, не создают ложных целей нажатия.
+### 04 — table.png (необязательный отдельный слой)
 
-### 03. Главная открытка — `hero_card.webp` / `front.jpg`
+> Isolate the existing foreground wooden counter in its exact perspective. Old walnut-brown timber grain following the tabletop plane, matte worn varnish, gentle broad warm reflections, believable scratches and dark seams. Make wood continuous, not repeated tiles. Keep the table clear of props; use the same light and shadow field as the master. Preserve the existing upper table boundary.
 
-**Источник:** оригинальная обложка из версии 0.6.0. Художественный оригинал не генерируется. При необходимости отдельного встраивания кадра использовать локальную маску по границам бумаги:
+### 05 — branch.png
 
-> Integrate the supplied original postcard artwork into the existing central upright paper plane in the approved master frame. Transfer the actual artwork without redrawing, rewriting, cropping important details or changing any internal composition or typography. Match only the original plane's perspective, paper edge, slight physical thickness, the ambient light and shadows cast by the existing rack. Preserve the metal railing in front of and behind the card where applicable. Do not invent a new illustration. Keep the real card as the sharpest, richest and most important object in the image; no artificial luminous outline.
+> Isolate the existing dry branch and restrained dark red berries entering from the upper left, preserving every significant twig direction and original silhouette. Natural aged woody texture, subdued burgundy berries, sparse warm highlights, strong shadow side, shallow cinematic depth. Do not add foliage, ornaments, snow or new twigs.
 
-Лучше реализовать это наложением оригинального растра с перспективным преобразованием, а не доверять точность изображения генеративной модели.
+### 06 — rack.png
 
-### 04. Художественная концепция (верхняя левая карточка) — `note_art.webp`
+> Refine the fixed antique postcard display rack behind the active cards. Preserve its existing shelves, brass framework, supports, angles, thicknesses and subdued supporting landscape postcards. Believable weight, oxidized brass, minor scratches, worn dark material and shadowed recesses. Restore surfaces hidden behind the extracted active cards only as needed. No extra cards, no rearranged shelf, no lettering, no front bars which belong to rack_front.png.
 
-> Edit only the current upper-left horizontal pinned paper note within its original outline, tilt, established size and existing brass clip. Remove its lettering completely. Turn it into an autonomous small artist's study drawn in charcoal, muted sepia ink and delicate restrained watercolor: the vast mountain ridge occupies the lower part, a tiny red-cloaked wanderer is placed within the immense landscape, and a discreet eight-pointed guiding star appears as part of the composition. An existing fragment of dry botanical illustration may frame the left edge. Show a clear relationship between human scale, the mountain path and the distant ideal. The image is a preparatory study from the postcard world, not a second polished cover. Let the paper breathe. No title, captions, letters, lines of pseudo-text or extra symbols.
+### 07 — lamp.png
 
-**Смысл:** человек и масштаб мечты, мотив пути и подвига.
+> Isolate the existing small oil lamp at the left edge. Preserve its original silhouette and partial camera crop, dark metal base, glass chimney and quiet amber flame. Warm light only close to the flame, dim brass reflections, meaningful light-dark contrast and physically plausible glass. No electric bulbs, giant halo or spectacular rays. Cast light and bloom can be handled separately later.
 
-### 05. Методология разработки (нижняя левая карточка) — `note_method.webp`
+### 08 — books_quill.png
 
-> Edit only the existing lower-left irregular paper note and keep the brass clip fixed. Erase all lettering and preserve the horizontal, slightly oblique paper plane. Draw a concise, believable hand-drafted study of a folding physical postcard: a closed cover, an open spread with a central hinge, a few perspective construction lines, a curved page-turn arrow and a small corner deformation sketch. Make the sequence readable as a visual study of construction and interaction rather than decorative old manuscript writing. Thin dark sepia graphite/ink, naturally imperfect pressure and a few incomplete working strokes. Retain the existing warm paper and leave negative space around the mechanism. No written labels, steps, digits, measurements, UI wireframe buttons or fake handwriting.
+> Keep the existing stack of worn books, inkwell and pale feather quill in the lower left exactly where they are. Dark scuffed bindings, irregular paper block edges, tactile ink vessel, fine natural feather fibres, subtle warm rim lighting and dense table-facing shadows. No readable book titles, no new pens, no extra objects. Preserve the camera crop.
 
-**Смысл:** путь от анализа композиции к интерактивному бумажному объекту; конкретные этапы объясняются после открытия заметки.
+### 09 — papers.png
 
-### 06. Инструменты (верхняя правая карточка) — `note_tools.webp`
+> Isolate the original loose scraps on the lower-left table. Keep exact silhouettes, slight curl, edge wear and mutual overlap. Warm off-white fibrous paper, gentle tonal variation and small natural fold shadows. No handwriting, printed text, additional symbols or new papers.
 
-> Edit only the upper-right rectangular pinned paper board, preserving its actual geometry, clip, tilt and six-sticker arrangement in a compact 3-by-2 grid. Remove the heading and replace any letter-based software badges with six clear unlettered miniature pictograms representing the working disciplines: image editing (a layered landscape), motion design (a film frame with a curved motion trace), interface composition (a small arrangement of geometric frames), web development (angle-bracket-like code pictogram without letters), typography/color finishing (a pen nib with swatches), and generative assistance (a small interwoven rosette or branching nodes). They should feel like worn illustrated workshop labels placed on paper, with individual matte materials, imperfect corners and subtle shadows. Keep the colors muted and the entire note subordinate to the main postcard. Avoid contemporary app-dock aesthetics, glossy squares, text, initials, brand-name lettering and invented logos.
+### 10 — cord.png
 
-**Смысл:** инструменты и роли. Называть реальные использованные программы можно в открывшемся разделе, только после проверки списка. Шесть изображений здесь обозначают дисциплины, а не утверждают, что задействованы шесть конкретных сервисов. Если решим использовать фактические логотипы, добавим проверенные графические знаки отдельно; негенеративно.
+> Isolate the existing dark aged cord and any non-interactive attachment behind the guiding-star compass in the lower right. Preserve the precise curve, overlap and table contact; worn dark brown fibre or leather, quiet warm highlights, realistic shadows. Do not include the compass face or duplicate the star; it is a separate interactive layer. No new jewellery.
 
-### 07. Проморолик (нижняя правая карточка) — `note_film.webp`
+### 11 — note_art.png (художественная концепция)
 
-> Edit only the existing lower-right clipped paper note. Remove its heading and all lettering. Keep the original rectangle of filmstrip at its current location in the paper plane: dark slightly aged physical film with a single clear landscape frame, analogue sprocket holes along the top and bottom, a quiet small circular play mark with a simple triangle at the centre. The image inside the frame is a distant mountainous landscape in the visual world of the original promotional film, with natural low-key contrast; use an approved still from the actual video if provided. Preserve cardstock texture, clip and original overlap with the stand. A clear and instantly recognizable physical invitation to watch a film, no digital button chrome, no neon glow, no caption below the frame.
+> Inside the original upper-left pinned card outline, replace all writing with a small hand-painted artist's study: immense mountain ridge, tiny wanderer in a muted red cloak on the path, distant eight-pointed guiding star and discreet restrained plant motif if present. Show the scale of the person against the dream. Fine sepia ink, graphite and restrained watercolor, negative space, worn warm paper. A working sketch, not a second polished cover. No captions, letters, numbers or fake handwriting. Keep the existing clip separate if it is a foreground occluder.
 
-### 08. Касса — `register.webp`
+### 12 — note_tools.png (инструменты)
 
-> Refine only the antique cash register at the right of the master frame, including the visible right-edge crop. Do not reveal a previously cropped portion, change its size or move it. Preserve the curved casing, patterned engraved panels, visible slot, metal feet and original protruding receipt geometry. The brass has a heavy, believable tactile surface, dark oxidized recesses, restrained warm lamp reflections and modest relief engraving. Remove all lettering from the front nameplate; it is a plain dark inset with discreet metal framing, not a UI panel. Keep the receipt slot and paper contact shadow readable. No new keys, mechanisms, symbols, labels or brightly glowing edges.
+> Inside the original upper-right pinned card outline, preserve the six-sticker composition, a compact 3-by-2 graphic arrangement. Replace all text with six unlettered, matte miniature pictograms: layered image, film frame with motion trace, geometric layout, abstract code brackets, pen nib with color swatches, interwoven rosette of nodes. Paper stickers with restrained desaturated colors and subtle physical relief, belonging to the workshop, not a modern app launcher. No headings, brand-name spelling, invented logos or letters. Keep the card subordinate to the central cover.
 
-**Смысл:** паспорт проекта. Касса и чек — единая цель нажатия; после открытия раскрываем настоящий читаемый чек.
+### 13 — note_method.png (методология)
 
-### 09. Чек — `receipt.webp`
+> Within the existing lower-left irregular note, draw a quiet hand-drafted construction study of a physical folding postcard: closed cover, open spread with hinge, a few fine perspective lines, curved page-turn arrow and a small bent paper corner. Show the method visually, like a workshop diagram, with naturally imperfect graphite and dark sepia ink, subtle watercolor shadows and negative space. No numbered steps, written labels, pseudo-manuscript text or UI mockups. Preserve the original card angle and clip relationship.
 
-> Edit only the existing hanging vintage receipt emerging from the cash register. Lock its attachment at the slot, visible hanging length, perspective, gentle curve, silhouette and uneven lower edge. Erase all textual content. Retain a few faint ruled or perforation-like divisions, one modest eight-pointed guiding star mark toward the lower part, natural ivory fibre paper, slightly darker edges and subtle shadow on the brass beneath it. It must read as an authentic blank receipt from a physical shop, not a modern floating interface. Preserve all surrounding register details. No digits, price, title, checkmarks, pseudo-text or barcode.
+### 14 — note_film.png (проморолик)
 
-Текст реального «чека» — название, роль проекта, виды работ, статус и при необходимости авторство — размещается как доступный HTML при открытии. Не печатать фиктивный текст в растре.
+> Within the existing lower-right clipped note, show a recognizable physical dark analogue filmstrip with perforations and a single frame from the original promotional film (use the supplied actual still, not an invented replacement when available). The frame shows the original mountainous or postcard-shop world, with a discreet simple triangular play motif integrated into the paper/film design. A worn matte museum-like artifact, quiet shadows, no modern glossy play button, no heading, no captions or text. Keep the original footprint and overlap.
 
-### 10. Путеводная звезда — `compass.webp`
+### 15 — hero_card.png (центральная открытка)
 
-> Remove the foreground brass CTA plaque entirely and reconstruct the continuous rack/table behind it. Isolate only the existing bronze eight-pointed guiding-star medallion at its exact lower-right position, retaining its angled perspective, aged metal rim and eight rays. No text, no new plaque, no painted glow. Export the medallion on true transparent alpha, excluding the cord and shadow. Preserve the cord in the foreground layer.
+> Integrate the supplied original approved front.jpg artwork into the exact existing upright central card plane. Transfer the real pixels of the original illustration and authentic lettering; no generative redrawing, no new title, no rearrangement of the wanderer, mountains or guardian. Apply only perspective, paper edge thickness, surface response and shadows consistent with the master. Retain the original artwork as the sharpest, richest and most luminous narrative focus; no artificial rim or excessive glare.
 
-Подпись «Создать свою открытку» и золотистая подсветка программные. Открытие обложки остаётся альтернативой.
+Предпочтительно выполнить перспективное наложение программно, а не позволять модели перерисовывать авторскую обложку.
 
-### 11. Символы и предметы переднего плана — `foreground`
+### 16 — rack_front.png (передние перекрытия)
 
-> Refine only the existing decorative foreground props in the locked composition. Keep the left oil lamp at its existing size and position, the thin dry branch and red berries entering from the top left, the worn dark book stack, inkwell, pale quill, small papers and berries on the lower left, and the existing bronze eight-pointed star medallion and attached dark cord on the lower right. Match the medallion to the original postcard's guiding-star symbolism; it must have exactly eight rays, not a five-pointed star or a compass with lettering. All objects have believable weight and contact with the wood tabletop. The lamp's inner flame is warm and small; glass produces modest optical reflections. Dark materials contrast with restrained paper cream. Do not add decorations, candles, foliage, new symbols, coins, captions or extra props.
+> Extract only existing front brass rails, small hooks and attachment pieces which overlap the active notes or central cover in the master. Preserve their exact pixels, placement, thickness, curves, soft edge reflections and antialiased contours. All space between bars must be truly transparent; no paper, new support rods, text, background or duplicate rear rack. Keep the full original canvas registration.
 
-Это один неподвижный декоративный слой либо часть фона. Разделять предметы имеет смысл только для реально необходимого оживления лампы/окна. Медаль экспортируется отдельно как интерактивный объект, ветки и шнур остаются декором.
+### 17 — register.png (касса, правый вылет)
 
-### 12. Стол — часть `scene_base.webp`
+> Refine the antique brass cash register at the right of the approved composition. Preserve every left-facing contour, the stepped curved casing, embossed relief and receipt slot, exact height and location. The visible front casing must remain a heavy, dark patinated metal object with subtle scratches, oxidized recesses, strong warm directional highlights and deep sculptural shadow, subordinate to the main postcard. The original master ends through the register at x=1672; the register MUST continue horizontally to the right across the additional 768 master pixels. Outpaint only the continuation beyond the right crop, retaining connected metal surfaces, coherent perspective and lower base contour; do not finish the casing with a vertical right-side silhouette at the original master edge, do not reveal a separate side wall there, and do not simply stretch the visible section. No new keys or unrelated mechanisms, no labels, no logo, no readable numbers, no receipt paper in this layer, no artificially dark edge fade. The extended crop ends through the object, not at a manufactured visible edge.
 
-> Refine the existing dark wood tabletop across the foreground without changing its perspective, vertical location or any object resting on it. Coherent continuous wood grain, warm but subdued broad reflections, irregular worn varnish, faint physical scratches and plausible contact shadows beneath the stand, sign and cash register. Respect the warm lamp reflection and cool window fill; no repeated tiling pattern, abrupt texture seams, color discontinuities, decorative inlaid patterns or new objects. Do not remove or reposition the existing tabletop props.
+### 18 — receipt.png (чек)
 
-### 13. Логотип ШДД — `logo.svg`
+> Isolate the original hanging paper receipt in front of the cash register. Keep the exact attachment point, curvature, hanging length, diagonal perspective and irregular bottom edge. Authentic warm ivory paper fibres, discreet patina and faint non-textual ruled divisions with one small eight-pointed guiding star seal. No price, digits, words, barcode, pseudo-writing or new ornaments. The cast shadow on brass should be separate or integrated into the register, never baked against an opaque rectangle. The real project passport is accessible HTML after the click.
 
-Берём существующий утверждённый SVG. Никакой генерации логотипа, дополнительной строки или декоративных надписей. Существующий верхний центр — ориентир позиционирования. Звёзды при необходимости остаются частью аккуратного отдельного декоративного слоя, а не частью искажённого логотипа.
+### 19 — compass.png (основное действие)
 
-### 14. Дополнительно: подвижный слой улицы — `window_view.webp` (необязателен)
+> Isolate the existing low-profile oval perspective projection of the real eight-pointed guiding-star medallion/compass on the wooden table. Preserve the exact footprint, tilt, edge thickness and direction of the star. Dark worn circular bronze or brass, tactile embossed exactly eight-pointed directional star, restrained golden light on raised edges, dense recessed shadows. A small symbolic object with one clearly readable star, not a mechanical ship compass, no cardinal letters, no numbers, no inscription, no separate plaque, no large halo, no cord (separate layer), no modern UI. Static material highlights only; interactive glow is added programmatically.
 
-> Extract or reconstruct only the existing exterior scene visible behind the shop window in the approved master image. Keep the same perspective, lighting, distant architecture, silhouette scale and muted blue-grey winter palette. Provide a continuous background behind the window mullions, unobstructed by the foreground rack and register, but do not widen the virtual camera or introduce new subjects. Mild winter haze, very soft depth, restrained warm lights in the distance, still cinematic atmosphere. No heavy snowfall, animated streaks, lens flares, text or interface.
+### 20 — logo.svg
 
-Окно и его рамы накладываются поверх. В MVP можно обойтись статичной улицей с едва заметным программным движением нескольких снежинок, отсветом лампы и медленной вариацией отражения. Видео фона не требуется.
+Не генерировать. Использовать существующий авторский SVG ШДД с исходной геометрией и цветом. Верхний уровень, без подписи.
 
-## 5. Промпты технического разделения (после художественного утверждения)
+## 6. Извлечение и проверка
 
-**Важно:** гарантированное совпадение по пикселям обеспечивается ручными масками, экспортом слоёв и композитингом, а не самим промптом. Генеративный инструмент используем для восстановления отсутствующих фрагментов, не для замены уже утверждённых пикселей. Ниже — формулировки для моделей, поддерживающих маски и прозрачность.
+> Use the approved master only as the pixel source. Extract the selected object without redrawing, moving, rescaling or recoloring it. Keep its exact visible pixels, fine edges and highlights. All pixels outside the object silhouette must have true alpha transparency. Keep original canvas placement via the specified X/Y crop offset. Repair only genuinely hidden pixels if needed for lift animation. Export a non-premultiplied RGBA PNG, no checkerboard, no solid backing, no extra transparent margin outside the specified crop. Do not include the shadow on the surrounding surface unless explicitly requested as a separate transparent layer.
 
-### E1. Извлечь предмет без новой генерации
+Порядок: утвердить один мастер → outpaint среды/кассы → подготовить чистую среду → вырезать предметы → собрать по X/Y/Z → сравнить результат на 1× с мастер-композицией → экспортировать отдельные альфа-маски с порогом 128 → подключить к сайту. Контактные тени не дублировать; само свечение компаса не участвует в hit test. Передние прутья при необходимости становятся масками перекрытия, а не активными объектами. Зерно по возможности единое, без повторного слоя шума на каждом объекте.
 
-> Use the approved master image as the only pixel source. Isolate the visible [OBJECT NAME] in its current exact position and perspective. Preserve the actual original pixels, fine paper edges, silhouette, material details and highlights. Remove all unrelated objects and background outside its silhouette; export with true alpha transparency, not white, black or a painted checkerboard. No rescaling, recentering, new angle, new drawing, recoloring or stylization. Keep front occluding metal rail pixels separate; reconstruct the hidden part of the object only if requested for a slight hover lift and do it without touching visible pixels. Retain the original full 16:9 canvas if supported. If exporting a tightly cropped asset, preserve its exact original bounds and record the crop offset.
+Дополнительные (после MVP): отделить окно за рамой для очень мягкого движения света/снега, пламя лампы для едва заметного мерцания, контакты теней для микроанимаций. Эти материалы не требуются для первой сборки. Фейд сверху/справа — отдельный будущий программный слой.
 
-Применить к: главной открытке, четырём запискам, кассе, чеку, нижней табличке. Композиция кассы+чека должна совпадать как единый объект. Контактные тени можно вынести в отдельные полупрозрачные слои; если они сохранены на статичном фоне, не дублировать.
+## 7. Программная оговорка FIRE-006
 
-### E2. Чистый фон под активными объектами
-
-> Use the approved master frame. Remove only the masked interactive objects: the four clipped notes, the central postcard, the cash register, the hanging receipt and the bottom plaque, while preserving all background objects, the brass rack and the decorative foreground props. Remove the contact shadows belonging exclusively to the extracted objects where needed. Reconstruct only the newly exposed areas using adjacent real materials, matching the exact existing rack geometry, wood, window and supporting landscape postcards. Do not invent new papers, furniture, ornaments or architecture. Protect every unmasked pixel. The reconstructed background is a hidden underlay, not a new composition. Maintain full original 16:9 framing.
-
-Если касса не анимируется как отдельный предмет, допустимо оставить её частью фона, выделить чек и зону нажатия. Это не изменяет визуал и сокращает риск дефектов.
-
-### E3. Передние перекрытия стойки — `rack_occlusion.png`
-
-> Isolate only the existing metal rack bars and any fastening parts that visibly pass in front of the extracted papers or central postcard in the approved master frame. Preserve their exact pixels, shape, thickness, position, specular details and antialiased edges. Export true transparent alpha around the selected bars. Do not include any paper, scene background or unrelated object, do not redraw the metal rack, do not add rods. Preserve entire canvas coordinates.
-
-Клип, прикреплённый к движущейся карточке, экспортируем вместе с ней. Неподвижный прут перед карточкой остаётся в верхнем слое.
-
-## 6. Карта размещения и взаимодействия
-
-Координаты приблизительные, сняты визуально с A; в процентах от ширины и высоты кадра. Для реализации их уточняем после утверждения итогового изображения и выделения масок. Они задают ориентиры, **не разрешают двигать предметы**.
-
-| Объект | X, Y, ширина, высота (%) | Состояние покоя | Подпись при наведении / фокусе | Нажатие |
-|---|---|---|---|---|
-| Центральная открытка | 33.5, 18.5, 21.5, 51 | Оригинальная иллюстрация | Открыть открытку | Основной сценарий продукта |
-| Худ. концепция | 13.8, 22.5, 15, 20 | Скетч | Художественная концепция | Краткое раскрытие символики |
-| Методология | 10.4, 46.5, 17.6, 26 | Чертёж | Как создавалась открытка | Методология |
-| Инструменты | 57.8, 19.5, 16, 21 | Наклейки-пиктограммы | Инструменты | Проверенный список инструментов |
-| Проморолик | 61.8, 43.8, 15.7, 20 | Кадр плёнки | Смотреть проморолик | Видеопросмотр |
-| Касса | 75.5, 16.8, 24.5, 69 | Металл, бумага | О проекте | Паспорт проекта / чек |
-| Чек (зона внутри кассы) | 78.3, 48.4, 13.9, 36 | Бумага, символ | О проекте | Тот же паспорт проекта |
-| Компас | 74.5, 84.9, 8.3, 8.1 | Золотистый свет звезды | Создать свою открытку | Создание личной открытки |
-| Лого | верхний центр | Утверждённый знак | Не нужна | По умолчанию без действия |
-
-Для мобильного устройства первое касание карточки показывает подпись, повторное либо явное нажатие открывает раздел. Обеспечить возможность открытия клавиатурой и включить доступное имя для каждого интерактивного объекта. Никаких постоянно видимых заголовков на заметках.
-
-## 7. Форматы и критерии приёмки
-
-- Мастер: 16:9, целевой размер 1920 × 1080, при доступности 3840 × 2160. Высокое разрешение желательно, но не ценой смены геометрии. Не растягивать исходник при смене пропорций.
-- Рабочие прозрачные слои — PNG с настоящим alpha. В веб-версии — WebP с alpha после проверки края и компрессии. Непрозрачный фон — WebP, оригинал хранится отдельно.
-- Единая цветовая обработка, единый ракурс, одна система света и теней. Зерно по возможности применять один раз общим программным слоем (не накладывать искусственно поверх уже заметного зерна).
-- При совмещении слоёв в состоянии покоя они восстанавливают утверждённый мастер, включая перекрытия стойки. Не должно быть швов, обводок, двойных теней и пустот.
-- Основная открытка сохраняет авторскую иллюстрацию. Остальные изображения читаются как реальные предметы. Никакого псевдотекста на заметках; пустой верхний правый угол; главный CTA и логотип читаемы.
-- Сдержанный холодный свет окна и тёплый свет лампы; чёрный цвет и тени не провалены. Касса и кнопка не перебивают обложку по светимости.
-- На десктопе все пять вторичных целей читаются и доступны; на телефоне никакая необходимая функция не зависит исключительно от hover.
-
-## 8. Приоритет производства
-
-| Порядок | Результат | Статус |
-|---|---|---|
-| 1 | Утверждение одного нового мастер-кадра с киношной светотенью и без текстов на записках | Следующий этап |
-| 2 | Обложка, 4 записки, касса с чеком, табличка, чистая сцена, перекрытия | После утверждения |
-| 3 | Сборка слоёв с исходной композицией, координатами, проверкой мобильного и десктопного сценариев | После утверждения ассетов |
-| 4 | Пять коротких содержательных окон, вход в существующий сценарий открытки, видеопросмотр, возврат на витрину | Программная реализация |
-| 5 | Локальное оживление лампы, окна, подсказок и чека | Дополнение, если остаётся ресурс |
-
-Версия 0.6.0 сохраняется отдельным рабочим checkpoint. До утверждения ассетов не переписываем механику бумаги, редактор, видеопролог или обмен открыткой. В конкурсной сборке оставляем прямой вход в проект без обязательного просмотра ролика.
+Касса визуально продолжена за правую границу viewport без перемещения камеры. Alpha hit в дополнительной области читается по крайнему правому столбцу исходной маски кассы, только внутри безопасной зоны. Существующий чек и компас имеют прежний приоритет. Художественный raster overscan будет подключён отдельным патчем после получения материалов; текущие размеры в таблице — контракт для подготовки, а не утверждение о наличии готовых растров.
