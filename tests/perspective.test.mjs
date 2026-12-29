@@ -103,13 +103,13 @@ test('Showcase and standalone card use one sound controller per top window',()=>
  assert.equal(env.window.fireSound,env.parent.fireSound);
  assert.deepEqual(calls,[env.document])
 });
-test('Muted first visit does not construct audio or fetch tracks',()=>{
+test('Explicitly muted visit does not construct audio or fetch tracks',()=>{
  const button={setAttribute(){}};
  const doc={currentScript:{src:'https://example.org/audio/stage.js'},querySelector:()=>null,
   createElement:()=>button,body:{append(){}},addEventListener(){}};
  const win={};
  runInNewContext(read('audio/stage.js'),{URL,performance,window:win,parent:win,location:{hash:''},document:doc,
-  localStorage:{getItem:()=>null},MutationObserver:class {observe(){}}});
+  localStorage:{getItem:()=>'no'},MutationObserver:class {observe(){}}});
  assert.equal(button.title,'Включить звук');
  win.fireSound.open('hero');win.fireSound.page(.4,false);win.fireSound.page(1,true);
  win.fireSound.back();win.fireSound.open('film');win.fireSound.back()
@@ -119,7 +119,7 @@ test('The native film mute stays local and resets on each visit',()=>{
  const doc={currentScript:{src:'https://example.org/audio/stage.js'},
   querySelector:q=>q==='#intro-cover'?{}:null,createElement:()=>button,body:{append(){}},addEventListener(){}};
  runInNewContext(read('audio/stage.js'),{URL,window:win,parent:win,document:doc,
-  localStorage:{getItem:()=>null},MutationObserver:class {observe(){}}});
+  localStorage:{getItem:()=>'no'},MutationObserver:class {observe(){}}});
  const sound=win.fireSound;
  sound.bindVideo(movie);sound.arrived();
  for(let visit=0;visit<2;visit++){
@@ -127,5 +127,18 @@ test('The native film mute stays local and resets on each visit',()=>{
   movie.muted=false;sound.playing();button.onclick({stopPropagation(){}});
   assert.equal(movie.muted,false);assert.equal(button.title,'Включить звук');
   sound.back();assert.equal(button.hidden,false)
+ }
+});
+test('The tab icon reuses the eight-pointed star from the shop entrance',()=>{
+ const svg=read('star.svg');
+ const shape=svg.match(/ d="([^"]+)"/)[1];
+ assert.ok(read('showcase/index.html').includes(shape));
+ for(const path of ['index.html','showcase/index.html','showcase/write.html']){
+  const page=read(path),url=new URL(path,'https://example.org/fire-2027/');
+  const base=new URL(page.match(/<base href="([^"]+)"/)?.[1]||'',url);
+  for(const ext of ['png','svg']){
+   const icon=Array.from(page.matchAll(/<link rel="icon"[^>]*href="([^"]+)"/g)).find(m=>m[1].endsWith('.'+ext));
+   assert.equal(new URL(icon[1],base).pathname,'/fire-2027/star.'+ext)
+  }
  }
 });

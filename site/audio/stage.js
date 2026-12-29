@@ -8,8 +8,8 @@
   return
  }
  const pref='fire-2027.sound';
- let on=false;
- try{on=localStorage.getItem(pref)==='yes'}catch{}
+ let on=true,waiting=false;
+ try{on=localStorage.getItem(pref)!=='no'}catch{}
  let ctx,master,bed,wind,room,bank,movie,videoGain,loading,woodTimer,pauseTimer;
  let locationName=gallery?'intro':location.hash?'card':'film',writing=false;
  const tracks=[],voices=new Set();
@@ -79,7 +79,11 @@
  }
  function play(t){
   if(!t.el.src)t.el.src=new URL(t.name+'.mp3',root).href;
-  if(t.el.paused)t.el.play().catch(()=>{})
+  if(t.el.paused)t.el.play().then(()=>{
+   if(t===tracks[+(locationName==='card')]&&locationName!=='film'&&active())ready()
+  }).catch(err=>{
+   if(err.name==='NotAllowedError'&&locationName!=='film'&&t===tracks[+(locationName==='card')])blocked()
+  })
  }
  function mix(){
   if(!ctx||!on)return;
@@ -111,22 +115,35 @@
    creak()
   },35000+45000*Math.random())
  }
+ // The saved preference and the browser's actual playback state can differ.
+ function blocked(){
+  if(!on||document.hidden)return;
+  waiting=true;label()
+ }
+ function ready(){
+  if(!on||!active())return;
+  waiting=false;label()
+ }
  function start(){
   if(!window.AudioContext&&!window.webkitAudioContext){on=false;label();button.disabled=true;return}
   if(!on||document.hidden)return;
   if(!ctx)init();
   if(movie&&!gallery)bindVideo(movie);
-  ctx.resume().catch(()=>{});loadBank();
+  if(ctx.state!=='running')blocked();
+  ctx.resume().then(()=>{
+   if(locationName==='film'||!tracks[+(locationName==='card')].el.paused)ready()
+  }).catch(blocked);loadBank();
   fade(master,1,1.45);mix();creak()
  }
  function label(){
-  button.title=on?'Выключить звук':'Включить звук';
-  button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(on))
+  button.title=on&&!waiting?'Выключить звук':'Включить звук';
+  button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(on&&!waiting));
+  button.classList?.toggle('needs-tap',on&&waiting)
  }
  let stopTimer;
  function toggle(){
   if(gallery&&locationName==='film')return;
-  clearTimeout(stopTimer);on=!on;
+  clearTimeout(stopTimer);on=waiting||!on;waiting=false;
   try{localStorage.setItem(pref,on?'yes':'no')}catch{}
   label();
   if(on)start();
@@ -186,7 +203,7 @@
  const tones={writeBtn:.76,view:.53,telegram:.89,create:.67};
  let penTime=0,hoverTime=0;
  function bind(doc){
-  if(doc!==document)for(const type of ['pointerdown','keydown','touchend'])doc.addEventListener(type,unlock,true);
+  if(doc!==document)for(const type of ['pointerdown','keydown','touchend','click'])doc.addEventListener(type,unlock,true);
   doc.addEventListener('click',e=>{
    const b=e.target.closest('button,a');if(!b||b.disabled||b.id==='audio-switch')return;
    if(b.id==='author')sample(3.44,.84,.12,1.58,.47);
@@ -244,7 +261,7 @@
   tracks.forEach(t=>t.el.pause());
   fade(bed,0,0)
  }
- window.fireSound={bind,bindVideo,scene,page,corner,open,wash,playing,
+ window.fireSound={blocked,bind,bindVideo,scene,page,corner,open,wash,playing,
   back(){
    if(on&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
    wash(true);scene('shop')
@@ -259,10 +276,13 @@
  const video=document.querySelector('#intro video');if(video)bindVideo(video);
  function unlock(e){
   if(!on||button.contains(e.target)||(gallery&&locationName==='film'))return;
-  if(!ctx||ctx.state!=='running')start();
+  if(waiting||!ctx||ctx.state!=='running'){
+   start();
+   if(!gallery&&locationName==='film'&&movie?.paused&&movie.src)movie.play().catch(blocked)
+  }
   else if(locationName!=='film')play(tracks[+(locationName==='card')])
  }
- for(const type of ['pointerdown','keydown','touchend'])document.addEventListener(type,unlock,true);
+ for(const type of ['pointerdown','keydown','touchend','click'])document.addEventListener(type,unlock,true);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){tracks.forEach(t=>t.el.pause());if(movie&&!movie.paused)movie.pause();ctx?.suspend().catch(()=>{})}
   else if(on&&ctx&&!(gallery&&locationName==='film'))start()

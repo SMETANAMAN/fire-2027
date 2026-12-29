@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><meta charset=utf-8><link rel=preload as=image href="paper/counter.webp"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
+<!doctype html><html lang=ru><meta charset=utf-8><link rel="icon" type="image/png" sizes="64x64" href="star.png"><link rel="icon" type="image/svg+xml" sizes="any" href="star.svg"><link rel=preload as=image href="paper/counter.webp"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
 <meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="fire-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:type" content="website"><style>
 @font-face{font-family:Hand;src:url(font.ttf)}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:#000}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
@@ -326,7 +326,7 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <div id=status role=status></div></div>
 <dialog><canvas id=zoomed width=1280 height=1811></canvas><div class=row><a href="showcase/">О проекте</a><button onclick="this.closest('dialog').close()">Закрыть</button></div></dialog>
 <button hidden id=zoom></button><button hidden id=replay></button>
-<link rel="stylesheet" href="audio/stage.css?v=23"><script src="audio/stage.js?v=23"></script><script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
+<link rel="stylesheet" href="audio/stage.css?v=24"><script src="audio/stage.js?v=24"></script><script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
 </script><script src="paper/engine.js?v=22"></script><script>
@@ -707,7 +707,10 @@ v.addEventListener('timeupdate',()=>{
 });
 const channel='';if(channel){let a=document.createElement('a');a.href=channel;a.textContent='Школа Дела. Дизайн';a.target='_blank';a.rel='noopener noreferrer';document.querySelector('footer').replaceChildren(a)}
 let data=location.hash.slice(1)||JSON.parse($('#payload').textContent);
-if(data)startAtmosphere();if(!data){try{v.volume=0;volumeControl=v.volume===0;v.volume=1}catch{}intro.hidden=false;v.src='intro.mp4?v=12';v.play().catch(beginStory);setTimeout(()=>{if(!story&&!intro.hidden&&v.currentTime===0)beginStory()},5000);later(()=>{if(!colour&&!intro.hidden&&!reduce)makeWash()})}
+if(data)startAtmosphere();if(!data){try{v.volume=0;volumeControl=v.volume===0;v.volume=1}catch{}intro.hidden=false;v.src='intro.mp4?v=12';v.play().catch(err=>{
+ if(err.name!=='NotAllowedError'||v.muted||intro.hidden||story)return beginStory();
+ v.muted=true;window.fireSound?.blocked();v.play().catch(beginStory)
+});setTimeout(()=>{if(!story&&!intro.hidden&&v.currentTime===0)beginStory()},5000);later(()=>{if(!colour&&!intro.hidden&&!reduce)makeWash()})}
 draw(0);
 Promise.all([decodeArt(front,'front.jpg'),decodeArt(inside,'in.jpg'),counter.decode().then(()=>{counter.hidden=false}).catch(()=>{counter.hidden=true}),document.fonts.load('98px Hand')]).then(()=>{
  ready=true;try{makePaper()}catch(err){console.warn(err)}scene();validate();if(data)try{receive(data)}catch{msg.value=nick.value='';write();$('#error').textContent='Ссылка повреждена. Можно создать свою открытку.'}

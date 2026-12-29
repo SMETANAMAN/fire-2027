@@ -18,3 +18,11 @@
 dialog #audio-switch{position:fixed!important;display:grid!important;padding:0!important}
 
 #audio-switch[hidden]{display:none!important}
+#audio-switch.needs-tap::before{
+ content:'Включить звук';position:absolute;right:54px;top:50%;transform:translateY(-50%);
+ white-space:nowrap;font:16px Book,Georgia,serif;color:#ffe4b3;background:#25140ee8;
+ padding:7px 10px;border-radius:2px;animation:audio-hint 5s forwards;pointer-events:none
+}
+body:has(#question:not([hidden])) #audio-switch.needs-tap::before,
+body:has(#project) #audio-switch.needs-tap::before{right:0;top:54px;transform:none}
+@keyframes audio-hint{0%,83%{opacity:1}100%{opacity:0}}
