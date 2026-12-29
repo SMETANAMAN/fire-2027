@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><base href="../"><meta charset=utf-8><link rel=preload as=image href="paper/counter.webp"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
+<!doctype html><html lang=ru><base href="../"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
 <meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="fire-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:type" content="website"><style>
 @font-face{font-family:Hand;src:url(font.ttf)}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:#000}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
@@ -270,42 +270,11 @@ body:has(#intro[hidden]){--baseline:calc(100dvh - max(42px,calc(env(safe-area-in
 #controls #edit textarea,#controls #edit input{left:var(--pen-x,50%);width:calc(var(--sheet)*.69);transform:translate(-50%,-50%)}
  #result #project{white-space:nowrap}
  @media(max-width:500px){#result:has(#project:not([hidden]))>*{font-size:clamp(13px,4vw,17px);padding:0 6px;white-space:nowrap}}
- #desk{background:#180e09;overflow:hidden;perspective:none;user-select:none;-webkit-user-select:none}
-#counter{position:absolute;pointer-events:none;max-width:none;user-select:none}
-#paper,#sheet{position:absolute;inset:0;filter:none}
-#counter{z-index:0}
-#desk:not(.flat)::before,#desk:not(.flat)::after{
- content:'';position:absolute;width:1920px;height:1080px;left:var(--scene-x);top:var(--scene-y);z-index:1;
- background:#1105049c;pointer-events:none;transform-origin:0 0;
- transform:scale(var(--scene-scale)) translate(3px,7px);
- clip-path:polygon(955px 187px,1538px 151px,1669px 941px,968px 981px)
-}
-#desk:not(.flat)::after{
- clip-path:polygon(307px 194px,958px 187px,974px 981px,265px 997px);
- opacity:var(--density);transform:scale(var(--scene-scale)) translate(968px,7px) scaleX(var(--reach)) translateX(-965px)
-}
-#paper,#sheet{z-index:2}
-#desk.flat{background:black}
-#desk.flat #counter{display:none}
-#controls #edit .row{white-space:nowrap}
-
-body.projected #controls #edit :is(input,textarea){
- font-family:Hand;line-height:1.12;caret-color:#43202a;scrollbar-width:none;border:0;resize:none;
- color:transparent;-webkit-text-fill-color:transparent;transition:none;overflow-wrap:anywhere;
- -webkit-text-size-adjust:100%;text-size-adjust:100%;white-space:pre-wrap
-}
-body.projected #controls #edit :is(input,textarea)::placeholder{opacity:0;color:transparent}
-body.projected #controls #edit .invalid{color:#742b18;-webkit-text-fill-color:#742b18}
-body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b44}
-#desk.matte{background:radial-gradient(ellipse at 20% 31%,#4a2814,#150b07 60%,#080505)}
-#desk.matte #counter{mask-image:linear-gradient(transparent,#000 9%,#000 93%,transparent)}
-#desk.wide #counter{mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-
-</style><link rel="stylesheet" href="actions.css?v=17">
+ </style><link rel="stylesheet" href="actions.css?v=17">
 <section id=intro hidden><canvas id=wash></canvas><div id=verse aria-hidden=true></div><video muted playsinline preload=none></video><img id=logo src="logo.svg" alt="Школа Дела"><div class=row id=tools><button id=sound aria-label="Включить звук" title="Включить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M3 12H9L17 5V27L9 20H3Z"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="off" d="M21 12L29 20M29 12L21 20"/><path class="on" d="M21 11Q26 16 21 21M25 7Q34 16 25 25"/></g></svg></button><button id=skip>Пропустить</button></div><button id=advance>К открытке</button></section>
 <div id=error role=status></div>
 <h1>А какой подвиг вы мечтаете совершить в новом году?</h1>
-<div id=desk tabindex="0" role="button" aria-label="Перелистнуть открытку"><img id=counter hidden alt="" draggable=false src="paper/counter.webp"><canvas hidden id=paper></canvas><canvas id=sheet></canvas><canvas hidden id=ink width=1280 height=1811></canvas></div><canvas id=film aria-hidden="true"></canvas><canvas id=air aria-hidden=true></canvas><aside id=side><button id=eye aria-label="Скрыть интерфейс" aria-keyshortcuts="H"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="currentColor"><path d="M1 16Q16 -1 31 16Q16 33 1 16M3 16Q16 29 29 16Q16 3 3 16M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0M17 14a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 1 0 2.8 0"/></svg></button></aside><div id=controls>
+<div id=desk tabindex="0" role="button" aria-label="Перелистнуть открытку"><canvas hidden id=paper></canvas><canvas id=sheet></canvas><canvas hidden id=ink width=1280 height=1811></canvas></div><canvas id=film aria-hidden="true"></canvas><canvas id=air aria-hidden=true></canvas><aside id=side><button id=eye aria-label="Скрыть интерфейс" aria-keyshortcuts="H"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="currentColor"><path d="M1 16Q16 -1 31 16Q16 33 1 16M3 16Q16 29 29 16Q16 3 3 16M21 16a5 5 0 1 1-10 0 5 5 0 1 1 10 0M17 14a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 1 0 2.8 0"/></svg></button></aside><div id=controls>
 <div id=cue hidden aria-hidden="true"><svg viewBox="0 0 110 36" fill="none"><path d="M9 18Q50 13 96 18M20 10L9 18 20 24" stroke="#ffefd2" stroke-width="2.45" stroke-linecap="round"/><circle cx="95" cy="18" r="5" fill="#ffe9bb"/></svg></div>
 <div id=opened class=row hidden><button id=writeBtn class=primary><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M2 30Q13 13 26 5Q13 15 4 30ZM8 21Q10 4 31 1Q30 9 24 14L19 15L22 16Q19 20 11 21L27 5Q18 9 8 21"/></svg>Написать о мечте</button></div>
 <div id=edit hidden><textarea maxlength=180 rows=2 aria-label="Твоя мечта" placeholder="Ваша мечта…"></textarea><input maxlength=33 placeholder="@ник в Telegram · по желанию" aria-label="Подпись"><div id=notice role=status></div><div class=row><button id=cancel>Отмена</button><button id=view class=primary disabled>Готово</button></div></div>
@@ -313,16 +282,313 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <div id=status role=status></div></div>
 <dialog><canvas id=zoomed width=1280 height=1811></canvas><button onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <button hidden id=zoom></button><button hidden id=replay></button>
-<script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
+<script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
-</script><script src="paper/engine.js?v=20"></script><script>
+const sheet=$('#sheet'),gc=sheet.getContext('2d');
+let grip=0,velocity=0,direction=1;
+const clamp=n=>Math.min(1,Math.max(0,n));
+// Integrate the tangent of an inextensible sheet from crease to free edge.
+// Perspective varies with depth. The outer edge follows the pointer first.
+function render(g,W,H,w,t,amount=1,hand=0,dir=1,speed=0){
+ const h=w*1811/1280,hinge=Math.round(W/2-w*(1-t)/2),top=Math.round((H-h)/2);
+ g.save();g.translate(hinge+w*camX,top+w*camY);
+ if(t===0){g.drawImage(front,0,0,w,h);g.restore();return}
+ if(t===1)g.drawImage(inside,-w,0,2*w,h);
+ else g.drawImage(inside,1748,0,1748,2472,0,0,w,h);
+ if(amount>0){g.save();g.beginPath();g.rect(0,0,w,h*amount);g.clip();g.drawImage(ink,0,0,w,h);g.restore()}
+ if(t===1){g.restore();return}
+ const liftFactor=Math.sin(t*Math.PI);
+ const reach=w*Math.max(.05,Math.cos(t*Math.PI)+.27*liftFactor);
+ const shade=g.createLinearGradient(0,0,reach,0);
+ shade.addColorStop(0,'rgba(35,12,6,'+.32*liftFactor+')');shade.addColorStop(1,'rgba(35,12,6,0)');
+ g.fillStyle=shade;g.fillRect(0,0,reach,h);
+ const n=240,theta=t*Math.PI,lift=Math.sin(theta),bend=dir*lift*(.41+.08*Math.min(2,Math.abs(speed)));
+ let X=0,Z=0,prev=0,prevTop=0,prevBottom=h;
+ for(let i=0;i<n;i++){
+  const u=(i+.5)/n,angle=theta+bend*(2*u-1),d=w/n;
+  X+=d*Math.cos(angle); Z+=d*Math.sin(angle);
+  const scale=1/(1-Z/(w*8)),x=X*scale,twist=hand*lift*u*u*h*.039;
+  const y0=h*(1-scale)/2+twist,y1=h*(1+scale)/2+twist;
+  const dx=x-prev,face=dx>0,sw=(face?1280:1748)/n;
+  if(Math.abs(dx)>.01){
+   let left=Math.min(x,prev),len=Math.abs(dx),over=Math.min(.85,len*.6);
+   let slope=((y0+y1)-(prevTop+prevBottom))/(2*dx);
+   let y=face?prevTop:y0;
+   g.save();g.transform(1,slope,0,1,left,y);
+   g.drawImage(face?front:inside,sw*(face?i:n-1-i),0,sw,face?1811:2472,0,0,len+over,(y1-y0+prevBottom-prevTop)/2);
+   const shine=lift*(.31*Math.exp(-Math.pow((u-t*1.95+.5)*7,2))+.17*Math.cos(angle*2.3)-.04+.13*Math.exp(-Math.pow((u-.68)/.19,2)));
+   g.fillStyle=shine>0?'rgba(255,228,171,'+shine+')':'rgba(33,13,7,'+(-shine)+')';
+   g.fillRect(0,0,len,(y1-y0+prevBottom-prevTop)/2);
+   g.restore()
+  }
+  prev=x;prevTop=y0;prevBottom=y1
+ }
+ g.restore()
+}
+const film=$('#film');
+let fx=null,lightX=.28,lightY=.27,lightFrame=0;
+function setupLight(){
+ const gl=film.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false});
+ if(!gl)return;
+ const program=gl.createProgram();
+ function attach(type,src){
+  let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(program,sh)
+ }
+ attach(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+ attach(gl.FRAGMENT_SHADER,`precision highp float;
+ uniform vec2 size,light;
+ uniform float fold;
+ void main(){
+  vec2 uv=gl_FragCoord.xy/size;uv.y=1.-uv.y;
+  vec2 d=uv-light;
+  float beam=exp(-dot(d*vec2(1.2,1.),d)*4.4);
+  float v=dot(uv-.5,uv-.5);
+  float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+  float exposure=.096*beam-.19*v-.018+.057*noise+.025*fold*beam;
+  gl_FragColor=vec4(exposure>0.?vec3(1.,.8,.48):vec3(.053,.028,.042),abs(exposure));
+ }`);
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ let id=gl.getAttribLocation(program,'a');gl.vertexAttribPointer(id,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(id);
+ const u=k=>gl.getUniformLocation(program,k),sz=u('size'),pos=u('light'),fold=u('fold');
+ fx=()=>{
+ const r=Math.min(1.5,devicePixelRatio,1920/innerWidth,1600/innerHeight),w=Math.round(innerWidth*r),h=Math.round(innerHeight*r);
+ if(film.width!==w||film.height!==h){film.width=w;film.height=h;gl.viewport(0,0,w,h)}
+ gl.uniform2f(sz,w,h);gl.uniform2f(pos,lightX,lightY);gl.uniform1f(fold,Math.sin(Math.PI*p));gl.drawArrays(gl.TRIANGLES,0,3)
+ }
+}
+function relight(){if(!lightFrame)lightFrame=requestAnimationFrame(()=>{lightFrame=0;fx?.()})}
+try{setupLight()}catch{fx=null}
+if(!fx){
+ const tile=document.createElement('canvas');tile.width=tile.height=160;const c=tile.getContext('2d'),pixels=c.createImageData(160,160);
+ for(let i=0;i<pixels.data.length;i+=4){let n=Math.random()*255;pixels.data.set([n,n,n,12],i)}
+ c.putImageData(pixels,0,0);
+ fx=()=>film.style.backgroundImage='url('+tile.toDataURL()+'),radial-gradient(ellipse at '+100*lightX+'% '+100*lightY+'%,#ffd89717,transparent 58%,#1004081c)'
+}
+film.addEventListener('webglcontextrestored',()=>{setupLight();relight()});
+window.addEventListener('pointermove',e=>{
+ if(reduce||!intro.hidden)return;
+ lightX=.21+.37*e.clientX/innerWidth;lightY=.15+.32*e.clientY/innerHeight;relight()
+},{passive:true});
+
+// The same normalized arc profiles are shared by all viewport sizes.
+const cols=56,rows=36,steps=160,profiles=new Array(2*(steps+1));
+let warm=0,gpu=null,inkChanged=true,hover=0,goal=0,corner=1,hoverFrame=0;
+function arc(k,dir){
+ const id=k+(dir<0?steps+1:0);
+ if(profiles[id])return profiles[id];
+ const out=new Float32Array((cols+1)*3),a=Math.PI*k/steps,b=dir*Math.sin(a)*.54;
+ let x=0,z=0;
+ for(let i=0;i<=cols;i++){
+  const angle=a+b*(2*i/cols-1);
+  if(i){x+=Math.cos(angle-b/cols)/cols;z+=Math.sin(angle-b/cols)/cols}
+  out[3*i]=x;out[3*i+1]=z;out[3*i+2]=Math.cos(angle)
+ }
+ return profiles[id]=out
+}
+function prepare(){
+ let end=Math.min(profiles.length,warm+40);
+ while(warm<end){arc(warm%(steps+1),warm>steps?-1:1);warm++}
+ if(warm<profiles.length)later(prepare)
+}
+const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:120}):setTimeout(f,17);
+later(prepare);
+function makePaper(){
+ const panel=$('#paper'),gl=panel.getContext('webgl',{alpha:true,antialias:true,depth:true});
+ if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3496)return;
+ const program=gl.createProgram();
+ function shader(kind,source){
+  let obj=gl.createShader(kind);gl.shaderSource(obj,source);gl.compileShader(obj);
+  if(!gl.getShaderParameter(obj,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(obj));
+  gl.attachShader(program,obj)
+ }
+ shader(gl.VERTEX_SHADER,`attribute vec3 pt;attribute vec2 uv;
+ uniform vec2 ratio,camera;uniform float turn,base,grab,curl,tip;
+ varying vec2 st;varying float normal,depth,edge;
+ void main(){
+ st=uv;
+ float side=turn<.5?1.:-1.;
+ float d=(1.-uv.x)+1.415*abs(uv.y-tip);
+ float f=max(0.,1.-d/.32);
+ float q=curl*f*f*(1.-base);
+ vec3 shape=mix(pt,vec3(uv.x,0.,1.),base);
+ float z=shape.y+.073*q;
+ float x=shape.x-side*.05*q;
+ float y=(uv.y-.5)*1.414844 + grab*.025*shape.y*uv.x + (.5-tip)*.095*q;
+ float proj=1./(1.-.124*z);
+ vec2 projected=vec2(x,y)*proj-vec2(.5*(1.-turn),0.);
+ gl_Position=vec4((projected+camera)*ratio,-.72*z+base*.02,1.);
+ normal=shape.z;depth=z;edge=q;
+ }`);
+ shader(gl.FRAGMENT_SHADER,`precision highp float;
+ uniform sampler2D cover,inner,writing,fibre;
+ uniform float base,turn,showInk,curl,tip;
+ varying vec2 st;varying float normal,depth,edge;
+ void main(){
+ bool right=base>.5;
+ bool reverse=!right && gl_FrontFacing;
+ vec2 coord=vec2((right?1.+st.x:1.-st.x)*.5,st.y);
+ vec2 mm=vec2(st.x,st.y*1.415);
+ vec3 noise=texture2D(fibre,mm*3.6).rgb-.5;
+ float cut= min(1.-st.x,min(st.y,1.-st.y)*1.415);
+ if(cut<.009){
+ float rag=.00155+.00135*noise.r+.0016*(texture2D(fibre,mm*.22).g-.5)+.0006*sin(118.*(mm.x+mm.y));
+ if(cut<rag)discard;
+ }
+ vec3 rgb=right||reverse?texture2D(inner,coord).rgb:texture2D(cover,st).rgb;
+ if(right && showInk>.5){vec4 pen=texture2D(writing,st);rgb=mix(rgb,pen.rgb,pen.a);}
+ float lift=sin(3.14159265*turn);
+ if(right){
+ float shade=.33*lift*exp(-st.x/(.12+.5*(1.-turn)));
+ float proximity=length(vec2(1.-st.x,(st.y-tip)*1.415));
+ rgb*=1.-shade-.46*curl*exp(-9.*proximity);
+ }else{
+ float tilt=1.-abs(normal);
+ float sweep=st.x+.29*st.y-(turn*1.95-.35);
+ float streak=exp(-sweep*sweep*82.)*.23+exp(-sweep*sweep*13.)*.135;
+ rgb+=vec3(1.,.86,.57)*lift*streak*(.7+.3*depth);
+ rgb*=1.-.30*tilt-.12*edge;
+ rgb+=vec3(1.,.83,.6)*(.095*lift*exp(-22.*pow(abs(normal-.58),2.))+.18*edge);
+ }
+ rgb+=vec3(.048*noise.r+.027*noise.g+.015*(texture2D(fibre,mm*.79).b-.5));
+ gl_FragColor=vec4(rgb,1.);
+ }`);
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const loc={};function uniform(k){return loc[k]||(loc[k]=gl.getUniformLocation(program,k))}
+ const set=(k,n)=>gl.uniform1f(uniform(k),n);
+ const points=new Float32Array((cols+1)*(rows+1)*5),ix=[];
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  let n=j*(cols+1)+i;points[n*5+3]=i/cols;points[n*5+4]=j/rows;
+  if(i<cols&&j<rows)ix.push(n,n+1,n+cols+1,n+1,n+cols+2,n+cols+1)
+ }
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,points.byteLength,gl.DYNAMIC_DRAW);
+ for(let [name,count,offset] of [['pt',3,0],['uv',2,12]]){
+  let k=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,count,gl.FLOAT,false,20,offset)
+ }
+ let seed=8231;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24);
+ let tex=new Uint8Array(256*256*4);
+ for(let n=0;n<tex.length;n+=4){tex[n]=rnd();tex[n+1]=rnd();tex[n+2]=rnd();tex[n+3]=255}
+ for(let i=0;i<850;i++){
+  let x=rnd(),y=rnd(),angle=rnd()*.024,tone=rnd();
+  for(let j=0;j<6;j++)tex[4*(((y+Math.round(j*Math.sin(angle)))&255)*256+((x+Math.round(j*Math.cos(angle)))&255))+1]=tone
+ }
+ for(let [i,k] of ['cover','inner','writing','fibre'].entries()){
+  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.uniform1i(uniform(k),i);
+  for(let param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,i===3?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  if(i===3)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,[front,inside,ink][i])
+ }
+ inkChanged=false;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gpu=(W,H,w,t,amount,hand,dir)=>{
+  if(panel.width!==W||panel.height!==H){panel.width=W;panel.height=H;gl.viewport(0,0,W,H)}
+  if(inkChanged){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,ink);inkChanged=false}
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const phase=Math.sin(t*Math.PI);
+  for(let j=0;j<=rows;j++){
+   let u=j/rows,s=steps*clamp(t+phase*hand*(u-.5)*.18),lo=Math.floor(s),f=s-lo;
+   const a=arc(lo,dir),b=arc(Math.min(steps,lo+1),dir);
+   let n=j*(cols+1)*5;
+   for(let k=0;k<a.length;k+=3,n+=5)for(let c=0;c<3;c++)points[n+c]=a[k+c]+f*(b[k+c]-a[k+c])
+  }
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,points);
+  gl.uniform2f(uniform('camera'),camX,camY);gl.uniform2f(uniform('ratio'),2*w/W,-2*w/H);
+  set('turn',t);set('grab',hand);set('tip',corner);set('curl',hover*Math.max(0,1-phase*3));set('showInk',amount);
+  for(let base of [1,0]){set('base',base);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
+ };
+ panel.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;panel.hidden=true;sheet.hidden=false;scene()},{once:true});
+ panel.hidden=false;sheet.hidden=true
+}
+function approach(v){
+ goal=v;
+ if(hoverFrame)return;
+ function advance(){
+  hover+=(goal-hover)*.27;
+  if(Math.abs(goal-hover)<.004){hover=goal;hoverFrame=0}else hoverFrame=requestAnimationFrame(advance);
+  scene()
+ }
+ if(goal!==hover)hoverFrame=requestAnimationFrame(advance)
+}
+desk.addEventListener('pointermove',e=>{
+ if(editing||!gpu||reduce||drag||!intro.hidden||p!==target||e.pointerType==='touch')return;
+ const w=parseFloat(document.body.style.getPropertyValue('--sheet')),h=w*1811/1280;
+ const x=innerWidth/2+(p?-w:w/2),dy=e.clientY-innerHeight*.531;
+ const dist=Math.hypot(x-e.clientX,Math.abs(dy)-h/2);
+ const strength=clamp(1-dist/Math.min(195,w*.46));
+ if(strength>0)corner=dy>0?1:0;
+ approach(strength*strength*(3-2*strength))
+});
+desk.addEventListener('pointerleave',()=>approach(0));
+
+function available(h){return Math.max(80,h-2*Math.max(76,h*.08))}
+function leaveEditor(){
+ if(!editing)return;
+ document.activeElement.blur();editing=false;preview=false;cancelAnimationFrame(anim);validate();paint();keyboard()
+}
+
+let focusLevel=0,camX=0,camY=0,focusFrame=0,focusGoal=false;
+function moveCamera(){
+ const goal=editing?1:0;
+ if(goal===focusGoal)return;
+ focusGoal=goal;cancelAnimationFrame(focusFrame);
+ const from=focusLevel,start=performance.now();
+ function tick(now){
+  const f=reduce?1:clamp((now-start)/(goal?570:440));
+  focusLevel=from+(goal-from)*f*f*(3-2*f);
+  scene();
+  if(f<1)focusFrame=requestAnimationFrame(tick)
+ }
+ focusFrame=requestAnimationFrame(tick)
+}
+let sheetWidth=-1,primed=false;
+function scene(){relight();
+ if(!ready)return;
+ let w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,2,2800/w,2400/h);
+ if(!gpu&&(sheet.width!==Math.round(w*r)||sheet.height!==Math.round(h*r))){sheet.width=Math.round(w*r);sheet.height=Math.round(h*r)}
+ if(!gpu)gc.clearRect(0,0,sheet.width,sheet.height);
+ let a=Math.min(w*.94,available(h)*.707),b=Math.min(w*.475,available(h)*.707),width=a+(b-a)*p;
+ const k=focusLevel*p*p;
+ const wide=w>=700&&w/h>=1.15;
+ const visible=window.visualViewport;
+ const keyboardUp=editing&&visible&&visible.height<h-60;
+ const zoomWidth=wide?b:Math.min(w*.94,(keyboardUp?visible.height:h)*.66,1748/Math.min(devicePixelRatio,1.5));
+ const fitted=keyboardUp?Math.min(w*.94,visible.height*.66):Math.max(b,zoomWidth);
+ width+=k*(fitted-width);
+ const center=keyboardUp?visible.offsetTop+visible.height*.47:h*.5;
+ camX=-(wide&&!keyboardUp?0:.51)*k;
+ camY=k*(center-h*.5)/width;
+ if(editing){
+  const pageY=h*.5+width*camY;
+  document.body.style.setProperty('--text-y',(pageY-width*.12)+'px');
+  document.body.style.setProperty('--sign-y',(pageY+width*.19)+'px');
+  document.body.style.setProperty('--pen-width',width+'px');
+  fitText();
+  document.body.style.setProperty('--pen-x',w*.5+width*(.51+camX)+'px');
+  document.body.style.setProperty('--pen-y',pageY+'px');
+  document.body.style.setProperty('--pen-opacity',String(clamp(k*2.2-.55)))
+ }
+ if((p===0||p===1)&&width!==sheetWidth){sheetWidth=width;document.body.style.setProperty('--sheet',width+'px')}
+ if(gpu&&!primed){
+  primed=true;
+  if(!intro.hidden&&!story){
+   gpu(Math.round(w*r),Math.round(h*r),Math.round(b*r),.61,1,.48,1);
+   gpu(Math.round(w*r),Math.round(h*r),Math.round(b*r),1,1,0,1)
+  }
+ }
+ if(gpu)gpu(Math.round(w*r),Math.round(h*r),Math.round(width*r),p,editing&&!quiet?0:1,grip,direction);else render(gc,sheet.width,sheet.height,Math.round(width*r),p,editing&&!quiet?0:1,grip,direction,velocity)
+}
 let quiet=false;
 function toggleUI(){
  if(!intro.hidden||$('dialog[open]')||$('#controls').inert)return;
  if(editing)document.activeElement.blur();
  quiet=!quiet;
- document.body.classList.toggle('quiet',quiet);if(editing)paint();
+ document.body.classList.toggle('quiet',quiet);
  draw(p)
 }
 $('#eye').onclick=toggleUI;
@@ -369,7 +635,7 @@ function turn(to,initial=0){
 
 let wheel=0,last=0;
 window.addEventListener('wheel',e=>{
- if(e.target.closest?.("input,textarea")||!intro.hidden||drag||p!==target||$('dialog[open]')||!pick(e))return;
+ if(!intro.hidden||drag||p!==target||$('dialog[open]'))return;
  let dx=e.deltaX||(e.shiftKey?e.deltaY:0);if(!dx)return;e.preventDefault();
  if(performance.now()-last>180)wheel=0;last=performance.now();wheel+=dx*(e.deltaMode?16:1);
  if(Math.abs(wheel)>24){grip=.34;if(wheel>0&&!p||wheel<0&&p)turn(wheel>0?1:0);wheel=0}
@@ -385,15 +651,14 @@ function follow(now){
 }
 desk.onpointerdown=e=>{
  if(drag||!e.isPrimary||e.button!==0||!intro.hidden)return;
- const hit=pick(e);if(!hit)return;
- e.preventDefault();cancelAnimationFrame(frame);desk.setPointerCapture(e.pointerId);
- grip=Math.max(-1,Math.min(1,(hit.v-.5)*2));
+ cancelAnimationFrame(frame);desk.setPointerCapture(e.pointerId);
+ grip=Math.max(-1,Math.min(1,(e.clientY/innerHeight-.531)*2.4));
  if(p===0||p===1)direction=p?-1:1;
- drag={hit,last:performance.now(),id:e.pointerId,x:e.clientX,p,time:e.timeStamp,prev:p};velocity=0
+ drag={last:performance.now(),id:e.pointerId,x:e.clientX,p,time:e.timeStamp,prev:p};velocity=0
 };
 desk.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;if(editing){if(e.clientX-drag.x<7)return;leaveEditor()}
- let q=clamp(drag.p+(drag.x-e.clientX)/drag.hit.span);
+ let q=clamp(drag.p+(drag.x-e.clientX)/Math.min(innerWidth*.7,innerHeight*.72));
  velocity=.45*velocity+.55*(q-drag.prev)*1000/Math.max(8,e.timeStamp-drag.time);
  grip=Math.max(-1,Math.min(1,grip*.7+.3*(e.clientY/innerHeight-.531)*2.4));
  corner=grip>0?1:0;goal=hover=hover*.75;
@@ -403,17 +668,15 @@ desk.onpointermove=e=>{
 desk.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0}
- let {x,p:start,time,prev,hit}=drag;drag=null;
+ let {x,p:start,time,prev}=drag;drag=null;
  if(quiet&&(editing||Math.abs(x-e.clientX)<6)){toggleUI();if(start!==0&&start!==1)turn(target);return}
  if(Math.abs(x-e.clientX)<6&&(start===0||start===1)){
-  if(p!==start){turn(start);return}if(!start)turn(1);else if(editing){if(hit.left)turn(0);return}else if(hit.left)turn(0);else if(preview)$('#zoom').click();else $('#writeBtn').click()
+  if(p!==start){turn(start);return}if(!start)turn(1);else if(editing){if(e.clientX<innerWidth*.24)turn(0);return}else if(e.clientX<innerWidth/2)turn(0);else if(preview)$('#zoom').click();else $('#writeBtn').click()
  }else{if(e.timeStamp-time>100)velocity=0;turn(+(prev+Math.max(-.19,Math.min(.19,velocity*.09))>.5),velocity)}
 };
-desk.ondragstart=()=>false;
-desk.onpointercancel=()=>{if(!drag)return;cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;turn(target)};
+desk.onpointercancel=()=>{drag=null;turn(target)};
 desk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn(p<.5?1:0)}};
 function fitText(){
- if(gpu&&editing){positionFields();return}
  if(!editing)return;
  const width=parseFloat(document.body.style.getPropertyValue('--pen-width'))||340;
  const base=Math.min(innerHeight-30,(innerHeight+innerWidth*.425)/2);
@@ -429,12 +692,12 @@ function fitText(){
  msg.style.setProperty('--text-y',(y-Math.max(0,box/2+20-gap))+'px');
 }
 msg.addEventListener('input',()=>queueMicrotask(fitText));
-function editor(){target=1;snap=[msg.value,nick.value];editing=true;cancelAnimationFrame(anim);validate();draw(1);paint();msg.focus({preventScroll:true})}
+function editor(){snap=[msg.value,nick.value];editing=true;target=1;draw(1);validate();msg.focus({preventScroll:true})}
 $('#writeBtn').onclick=editor;
 $('#cancel').onclick=()=>{[msg.value,nick.value]=snap;editing=false;write();draw(1)};
 window.onresize=()=>draw(p);
 function keyboard(){
- const vv=screenPort;moveCamera();
+ const vv=window.visualViewport;
  if(editing&&vv&&vv.height<innerHeight-60){
  $('#controls').style.top=vv.offsetTop+vv.height-35+'px';
  scene()
@@ -443,8 +706,8 @@ function keyboard(){
  if(editing)scene()
  }
 }
-screenPort?.addEventListener('resize',keyboard);screenPort?.addEventListener('scroll',keyboard);
-window.onkeydown=e=>{if(!intro.hidden||$('dialog[open]'))return;if((quiet&&e.key==='Escape')||(!e.repeat&&e.code==='KeyH'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey)){toggleUI();return}if(e.key==='Escape'){if(editing){e.preventDefault();$('#cancel').click();}}if(!e.target.closest('input,textarea')&&['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?1:0)}
+visualViewport?.addEventListener('resize',keyboard);visualViewport?.addEventListener('scroll',keyboard);
+window.onkeydown=e=>{if(!intro.hidden||$('dialog[open]'))return;if((quiet&&e.key==='Escape')||(!e.repeat&&e.code==='KeyH'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey)){toggleUI();return}if(e.key==='Escape'){if(editing)$('#cancel').click();}if(!e.target.closest('input,textarea')&&['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?1:0)}
 
 // Preserve a running audio pipeline when the platform permits volume control.
 let soundOn=false,volumeControl=false;
@@ -467,20 +730,18 @@ $('#sound').onclick=()=>{
  btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',String(soundOn))
 };
 const web=/^https?:$/.test(location.protocol),statusBox=$('#status'),front=new Image,inside=new Image,ctx=ink.getContext('2d'),v=$('video'),intro=$('#intro');
-const counter=$('#counter');
-front.src='paper/cover.webp';inside.src='paper/inside.webp';
-const decodeArt=(img,fallback)=>img.decode().catch(()=>{img.src=fallback;return img.decode()});
+front.src='front.jpg';inside.src='in.jpg';
 let ready=false,anim,signature='',lines=[],size=0,valid=false;
 const nickOK=s=>/^@?[a-z0-9_]{1,32}$/i.test(s)||!s;
 function validate(){
  signature=nick.value?'@'+nick.value.replace(/^@/,''):'';
- for(size=70;size>=54;size-=2){
+ for(size=98;size>=54;size-=2){
  ctx.font=size+'px Hand';lines=[];
  for(let paragraph of msg.value.trim().split('\n')){
  let row='';
  for(let word of paragraph.split(/(\s+)/)){
- if(row&&ctx.measureText(row+word).width>1090){lines.push(row.trimEnd());row=''}
- for(let c of word){if(ctx.measureText(row+c).width>1090){lines.push(row);row=''}row+=c}
+ if(row&&ctx.measureText(row+word).width>840){lines.push(row.trimEnd());row=''}
+ for(let c of word){if(ctx.measureText(row+c).width>840){lines.push(row);row=''}row+=c}
  }
  lines.push(row.trimEnd())
  }
@@ -491,28 +752,19 @@ function validate(){
  $('#notice').textContent=problem;$('#view').disabled=!valid
 }
 function paint(n=Infinity){try{
- ctx.clearRect(0,0,1280,1811);ctx.textAlign='center';
- // Hints use the same clipped UV strip as the ink. Never export them.
- ctx.save();ctx.beginPath();ctx.rect(88,385,1120,855);ctx.clip();
- if(editing&&!quiet&&gpu){
-  ctx.fillStyle='#755043';ctx.font='70px Hand';
-  if(!msg.value)ctx.fillText('Ваша мечта…',655,780,1060);
-  ctx.font='54px Hand';
-  if(!nick.value)ctx.fillText('@ник · по желанию',655,1160,990)
- }
- ctx.fillStyle='#43202a';ctx.font=size+'px Hand';
+ ctx.clearRect(0,0,1280,1811);ctx.fillStyle='#43202a';ctx.textAlign='center';ctx.font=size+'px Hand';
  if(size<54)return;
- lines.forEach((l,i)=>{let a=Array.from(l);ctx.fillText(a.slice(0,Math.max(0,n)).join(''),655,780+(i-(lines.length-1)/2)*size*1.12,1090);n-=a.length});
- ctx.font='52px Hand';if(nickOK(nick.value))ctx.fillText(signature,655,1160,1010)
+ lines.forEach((l,i)=>{let a=Array.from(l);ctx.fillText(a.slice(0,Math.max(0,n)).join(''),655,780+(i-(lines.length-1)/2)*size*1.12,850);n-=a.length});
+ ctx.font='46px Hand';ctx.fillText(signature,655,1160,820)
 }
-finally{ctx.restore();inkChanged=true;scene()}}
+finally{inkChanged=true;scene()}}
 function write(){
  validate();cancelAnimationFrame(anim);let start=performance.now(),count=lines.join('').length,from=msg.value.startsWith(old)?Math.min(old.length,count):0;old=msg.value;
  function tick(){let u=Math.min(1,(performance.now()-start)/Math.min(1100,120+30*(count-from)));ctx.globalAlpha=1;paint(u===1?Infinity:from+Math.ceil(u*(count-from)));if(u<1)anim=requestAnimationFrame(tick)}
- if(reduce||editing||!count)paint();else tick()
+ if(reduce)paint();else tick()
 }
 msg.oninput=write;nick.oninput=write;
-function finish(){cancelAnimationFrame(anim);validate();if(!valid)return;editing=false;keyboard();preview=true;telegram();draw(1);old='';write()}
+function finish(){cancelAnimationFrame(anim);validate();if(!valid)return;paint();editing=false;keyboard();preview=true;telegram();draw(1)}
 $('#view').onclick=finish;$('#back').onclick=()=>{editor();statusBox.textContent=''};
 $('#replay').onclick=()=>turn(0);
 $('#zoom').onclick=()=>{let c=$('#zoomed').getContext('2d');c.drawImage(inside,-1280,0,2560,1811);c.drawImage(ink,0,0);$('dialog').showModal()};
@@ -523,7 +775,7 @@ function receive(data){
  let a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(data.slice(3).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))));
  if(!Array.isArray(a)||a.length!==2||a.some(x=>typeof x!=='string')||a[0].length>180||!nickOK(a[1]))throw Error();
  msg.value=a[0];nick.value=a[1];validate();if(!valid)throw Error();
- $('#telegram').hidden=true;$('#project').hidden=false;$('#create').hidden=false;$('#back').hidden=true;target=1;finish()
+ $('#telegram').hidden=true;$('#project').hidden=false;$('#create').hidden=false;$('#back').hidden=true;target=1;finish();old='';write()
 }
 $('#create').onclick=()=>{$('#telegram').hidden=false;$('#project').hidden=true;if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);msg.value=nick.value=old='';write();$('#back').hidden=false;$('#create').hidden=true;preview=false;editor()};
 $('#create').hidden=true;
@@ -701,19 +953,19 @@ const channel='';if(channel){let a=document.createElement('a');a.href=channel;a.
 let data=location.hash.slice(1)||JSON.parse($('#payload').textContent);
 startAtmosphere();
 addEventListener('keydown',e=>{
- if(!e.defaultPrevented&&e.key==='Escape'&&!document.querySelector('dialog[open]')&&!editing)parent.postMessage('fire-return',location.origin)
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!editing)parent.postMessage('fire-return',location.origin)
 });
 draw(0);
-Promise.all([decodeArt(front,'front.jpg'),decodeArt(inside,'in.jpg'),counter.decode().then(()=>{counter.hidden=false}).catch(()=>{counter.hidden=true}),document.fonts.load('98px Hand'),document.fonts.load('24px Book'),document.fonts.load('700 24px Book')]).then(()=>{
+Promise.all([front.decode(),inside.decode(),document.fonts.load('98px Hand'),document.fonts.load('24px Book'),document.fonts.load('700 24px Book')]).then(()=>{
  ready=true;try{makePaper()}catch(err){console.warn(err)}scene();validate();
  window.prepareCard=mode=>{
   cancelAnimationFrame(frame);cancelAnimationFrame(anim);cancelAnimationFrame(focusFrame);
-  cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;sawKeyboard=false;
+  cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;
   document.querySelector('dialog[open]')?.close();
   document.activeElement?.blur();quiet=false;document.body.classList.remove('quiet');
-  hover=goal=grip=0;preview=false;editing=mode==='compass';hasOpened=false;target=focusLevel=focusGoal=+editing;
+  preview=false;editing=mode==='compass';hasOpened=false;target=focusLevel=focusGoal=+editing;
   snap=[msg.value,nick.value];lastLayout='';statusBox.textContent='';
-  validate();paint()
+  validate();if(editing)paint();else{ctx.clearRect(0,0,1280,1811);inkChanged=true}
   draw(target);scene();
   $('#cue').hidden=true;
  };
