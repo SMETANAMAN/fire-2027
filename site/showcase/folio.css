@@ -21,8 +21,19 @@ article .cycle{padding:0;list-style:none;text-align:center;color:#ffdbab;backgro
 #plate button svg{pointer-events:none}
 @media(max-width:540px){article:not(.receipt) dl div{display:block}article dt{margin-bottom:4px}#room main>article{padding-inline:8px;margin-top:50px}}
 #room main>article.receipt{width:min(90vw,560px);font-size:clamp(16px,1.5vw,20px);line-height:1.25}
-.receipt dt{flex:0 0 34%}.receipt div:first-child{font-weight:bold}
+.receipt dt{flex:0 0 34%}.receipt dd span{display:block;text-wrap:balance}
+.receipt dd span+span{margin-top:.3em}
+.receipt dd a{white-space:nowrap;color:inherit;text-decoration-color:#70461d88;text-underline-offset:3px}
+.receipt dd a:hover{color:#8b3818}
+.receipt div:has(span) dt{flex-basis:auto}
+@media(max-width:470px){.receipt div:has(span){display:block}.receipt dd span+span{margin-top:.5em}}
+.method .attribution{margin-top:1.6em;border-top:1px solid #76522f77;padding-top:1em;color:#dbbf99;font-size:.88em}
 .tools dt{font-size:1.15em}article li::marker{color:#ba8c59}
 #room .art figure img{max-height:48vh;object-fit:contain}
 .tools dt:before{content:"";display:inline-block;width:1.1em;height:1.1em;background:currentColor;vertical-align:-.2em;margin-right:.45em;mask:var(--brand) center/contain no-repeat}
 .tools div:nth-child(1){--brand:url(figma.svg)}.tools div:nth-child(2){--brand:url(chatgpt.svg)}.tools div:nth-child(3){--brand:url(kling.svg)}.tools div:nth-child(4){--brand:url(github.svg)}.tools div:nth-child(5){--brand:url(photopea.svg)}
+@media(max-width:470px){
+ #room main>article.receipt{padding:24px 18px}
+ .receipt dl div{padding-block:.5em}
+ .receipt p{margin-bottom:0}
+}

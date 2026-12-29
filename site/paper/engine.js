@@ -81,7 +81,7 @@ function shadowOutline(points,fixed,open){
 }
 function makePaper(){
  if(counter.hidden)return;
- const panel=$('#paper'),gl=panel.getContext('webgl',{alpha:true,antialias:devicePixelRatio<1.5 && (navigator.hardwareConcurrency||4)>4,depth:true});
+ const panel=$('#paper'),gl=panel.getContext('webgl',{alpha:true,preserveDrawingBuffer:reduce,antialias:devicePixelRatio<1.5 && (navigator.hardwareConcurrency||4)>4,depth:true});
  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(2048,inside.width,front.height))return;
  const program=gl.createProgram();
  function shader(kind,source){

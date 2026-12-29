@@ -73,7 +73,7 @@ void main(){
 
 // Canvas2D fallback: keep the original SVG image full resolution and paint
 // only the low-resolution atmosphere above it. Also used after context loss.
-function makeCanvasAtmosphere(world){
+export function makeCanvasAtmosphere(world,{glints=[[1049,193,40],[1091,432,34],[1576,294,46],[1152,785,28],[880,643,38]],lampX=49,lampY=110}={}){
   const layer=document.createElement('canvas');
   layer.id='scene-air';layer.setAttribute('aria-hidden','true');world.append(layer);
   const g=layer.getContext('2d',{alpha:true});
@@ -86,7 +86,6 @@ function makeCanvasAtmosphere(world){
   }));
   const W=1672,H=941;
   const beams=[[1480,-130,-.96,.86,88,.105],[1650,-100,-.97,.90,136,.15],[1810,-55,-.91,.95,92,.082],[1585,-90,-.93,.97,38,.05]];
-  const glints=[[1049,193,40],[1091,432,34],[1576,294,46],[1152,785,28],[880,643,38]];
   function paint(t,animate){
     const box=world.getBoundingClientRect(),r=Math.min(devicePixelRatio||1,1,1280/Math.max(1,box.width),720/Math.max(1,box.height));
     const w=Math.max(1,Math.round(box.width*r)),h=Math.max(1,Math.round(box.height*r));
@@ -112,7 +111,7 @@ function makeCanvasAtmosphere(world){
       const bloom=g.createRadialGradient(x,y,0,x,y,r);bloom.addColorStop(0,`rgba(255,220,154,${pulse})`);bloom.addColorStop(1,'rgba(255,220,154,0)');g.fillStyle=bloom;g.fillRect(x-r,y-r,r*2,r*2);
     }
     const flame=.51+.22*Math.sin(t*2.1)+.15*Math.sin(t*3.53+.7)+.07*Math.sin(t*6.31);
-    const lamp=g.createRadialGradient(49,110,1,49,110,365);
+    const lamp=g.createRadialGradient(lampX,lampY,1,lampX,lampY,365);
     lamp.addColorStop(0,`rgba(255,167,64,${flame*.6})`);lamp.addColorStop(.32,`rgba(255,125,28,${flame*.31})`);lamp.addColorStop(1,'#ff710000');
     g.fillStyle=lamp;g.fillRect(0,0,416,480);
     if(animate)for(const m of motes){
@@ -140,7 +139,7 @@ export function makeLighting(world,canvas,image){
     gl.deleteShader(s);
   }
   function initialize(){
-    gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+    gl=canvas.getContext('webgl',{alpha:false,preserveDrawingBuffer:preference.matches,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
     if(!gl)return false;
     program=gl.createProgram();shader(gl.VERTEX_SHADER,vertexSource);shader(gl.FRAGMENT_SHADER,fragmentSource);
     gl.linkProgram(program);

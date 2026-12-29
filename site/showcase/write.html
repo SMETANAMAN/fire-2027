@@ -1,5 +1,5 @@
-<!doctype html><html lang=ru><base href="../"><meta charset=utf-8><link rel="icon" type="image/png" sizes="64x64" href="star.png"><link rel="icon" type="image/svg+xml" sizes="any" href="star.svg"><link rel=preload as=image href="paper/counter.webp"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня</title>
-<meta property="og:title" content="Год Огня / 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="fire-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:type" content="website"><style>
+<!doctype html><html lang=ru><base href="../"><meta charset=utf-8><link rel="icon" type="image/png" sizes="64x64" href="star.png"><link rel="icon" type="image/svg+xml" sizes="any" href="star.svg"><link rel=preload as=image href="paper/counter.webp"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Год Огня 2027</title>
+<meta property="og:title" content="Год Огня 2027"><meta property="og:description" content="Какой подвиг вы мечтаете совершить в новом году?"><meta property="og:image" content="fire-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:type" content="website"><style>
 @font-face{font-family:Hand;src:url(font.ttf)}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#120b08;color:#fff4dd;font:15px Arial;text-align:center}body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}body:before{background:#000}body:after{background:linear-gradient(#050302ed,transparent 14%,transparent 86%,#050302e0)}
 [hidden]{display:none!important}h1{position:fixed;z-index:2;inset:0 0 auto;margin:0;padding:1.7dvh 12px;font:normal clamp(20px,3.5dvh,42px)/1.13 Georgia;text-shadow:0 1px 6px #000;pointer-events:none;text-wrap:balance}
@@ -316,7 +316,7 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <script data-editor src="audio/stage.js?v=24"></script><script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
-</script><script src="paper/engine.js?v=22"></script><script>
+</script><script src="paper/engine.js?v=25"></script><script>
 let quiet=false;
 function toggleUI(){
  if(!intro.hidden||$('dialog[open]')||$('#controls').inert)return;
@@ -726,4 +726,6 @@ Promise.all([decodeArt(front,'front.jpg'),decodeArt(inside,'in.jpg'),counter.dec
  requestAnimationFrame(()=>requestAnimationFrame(()=>parent.postMessage('card-ready',location.origin)));
 }).catch(()=>parent.postMessage('card-error',location.origin));
 window.onhashchange=()=>location.reload()
-</script></html>
+</script>
+<link rel="stylesheet" href="paper/light.css?v=25">
+<script type="module" src="paper/light.mjs?v=25"></script></html>

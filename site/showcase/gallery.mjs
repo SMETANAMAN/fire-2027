@@ -1,4 +1,4 @@
-import {makeLighting} from './lighting.mjs?v=13';
+import {makeLighting} from './lighting.mjs?v=25';
 import {headlineLayout,fadeDepth} from './scene-core.mjs?v=fire008';
 const $=id=>document.getElementById(id),title=$('headline'),cover=$('intro-cover'),seal=$('intro-seal'),hint=$('intro-hint'),stage=$('stage'),wash=$('acrylic'),wc=wash.getContext('2d');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -178,7 +178,7 @@ async function change(fn,enter){
   if(current==='film')movie.play().catch(()=>{});
  }else $(current).focus({preventScroll:true})
 }
-import {notes,bindFigures} from './folio.mjs?v=19';
+import {notes,bindFigures} from './folio.mjs?v=25';
 bindFigures(main);
 const book=document.createElement('iframe'),movie=document.createElement('video');
 room.inert=true;room.setAttribute('aria-hidden','true');
@@ -191,7 +191,7 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=24';main.append(book);
+ book.title='Открытка';book.src='write.html?v=25';main.append(book);
  book.onerror=reject
 });
 window.fireSound?.bindVideo(movie);movie.onplaying=()=>window.fireSound?.playing();movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
@@ -235,6 +235,14 @@ function back(){
  change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true');lighting.setActive(true)},false)
 }
 $('home').onclick=back;
+const rights=$('rights');
+$('terms').onclick=()=>{tip.hidden=true;rights.showModal();rights.scrollTop=0};
+rights.onkeydown=e=>e.stopPropagation();
+rights.onclick=e=>{
+ if(e.target!==rights)return;
+ const r=rights.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)rights.close();
+};
 addEventListener('keydown',e=>{if(!finished||explanation.open)return;if(e.key==='Escape')back();if(room.hidden&&e.key==='g')document.body.classList.toggle('debug');if(room.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))rail.scrollLeft+=e.key==='ArrowRight'?120:-120})
 rail.addEventListener('scroll',()=>tip.hidden=true);
 

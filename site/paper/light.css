@@ -1,0 +1,12 @@
+/* Keep the paper, shadows, writing and controls out of the depth-of-field filter. */
+#counter{filter:blur(clamp(.65px,calc(2.15px * var(--scene-scale)),3px)) saturate(.89) brightness(.94) contrast(.96)}
+#desk-light{
+ position:absolute;z-index:3;pointer-events:none;left:var(--scene-x);top:var(--scene-y);
+ width:calc(1920px * var(--scene-scale));height:calc(1080px * var(--scene-scale));
+ background:radial-gradient(ellipse 74% 75% at 50% 49%,transparent 53%,#0c050326 74%,#04010099 100%),
+            linear-gradient(90deg,#07030144,transparent 10% 90%,#07030144)
+}
+#desk.flat #desk-light,#counter[hidden]~#desk-light{display:none}
+#desk.matte #desk-light{mask-image:linear-gradient(transparent,#000 9%,#000 93%,transparent)}
+#desk.wide #desk-light{mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+#desk-light canvas{display:block;width:100%;height:100%;mix-blend-mode:screen}
