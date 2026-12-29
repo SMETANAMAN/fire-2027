@@ -1,0 +1,63 @@
+name: FIRE-020 Safari release check
+on:
+  push:
+    branches: [fire-020-safari-check]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          npm test
+          npm run build
+          python3 -m http.server 8111 --bind 127.0.0.1 --directory dist &
+          sudo safaridriver --enable
+          safaridriver -p 4445 &
+          sleep 3
+          python3 - <<'PY'
+          import json,urllib.request as req,time
+          def send(path,data):
+              r=req.Request('http://127.0.0.1:4445'+path,json.dumps(data).encode(),{'Content-Type':'application/json'})
+              try:
+                  return json.load(req.urlopen(r,timeout=45))['value']
+              except req.HTTPError as e:
+                  print(e.read().decode()[:1024])
+                  raise
+          s=send('/session',{'capabilities':{'alwaysMatch':{'browserName':'safari'}}})
+          print('Safari',s['capabilities']['browserVersion'])
+          prefix='/session/'+s['sessionId']
+          def js(code):
+              return send(prefix+'/execute/sync',{'script':code,'args':[]})
+          def wait(cond):
+              for i in range(80):
+                  if js('return !!('+cond+')'): return
+                  time.sleep(.25)
+              raise RuntimeError(cond)
+          send(prefix+'/url',{'url':'http://127.0.0.1:8111/showcase/write.html'})
+          wait('window.activateCard')
+          assert js('return typeof gpu==="function"')
+          js("prepareCard('hero');turn(1)")
+          wait('p===1')
+          js("editor();msg.value='Моя мечта';nick.value='@tester';write()")
+          time.sleep(1)
+          assert js("return valid && msg.getBoundingClientRect().right<=innerWidth && getComputedStyle(msg,'::placeholder').opacity==='0'")
+          js("finish()")
+          link=js("return new URL(document.querySelector('#telegram').href).searchParams.get('url')")
+          assert link.startswith('http://127.0.0.1:8111/#v1.')
+          send(prefix+'/url',{'url':link})
+          wait("document.querySelector('#project') && !document.querySelector('#project').hidden")
+          assert js("return !!gpu && msg.value==='Моя мечта' && nick.value==='@tester' && p===1")
+          js("document.querySelector('#create').click()")
+          assert js("return editing && !msg.value")
+          send(prefix+'/url',{'url':'http://127.0.0.1:8111/showcase/'})
+          wait("!document.body.classList.contains('entering')")
+          js("document.querySelector('#hero').dispatchEvent(new MouseEvent('click'))")
+          wait("document.querySelector('#room').hidden===false")
+          print('Safari editor, v1 and gallery OK')
+          PY
