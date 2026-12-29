@@ -64,3 +64,31 @@ test('Mobile native hit boxes use valid CSS matrices on the right page',()=>{
   }
  }
 });
+test('The showcase link stays outside the editor and result, including in zoom',()=>{
+ const page=read('index.html');
+ const link=page.indexOf('<a id=project href="showcase/">');
+ assert.ok(link>=0&&link<page.indexOf('<div id=desk '));
+ assert.doesNotMatch(page,/\$\('#project'\)\.hidden/);
+ assert.match(page,/<dialog>.*<a href="showcase\/">О проекте<\/a>.*<\/dialog>/);
+});
+test('The shadow follows either lifted corner and holds at the spine',()=>{
+ const source=read('paper/engine.js'),cols=56,rows=36;
+ const outline=runInNewContext(source.slice(source.indexOf('function shadowOutline'),source.indexOf('function makePaper'))+'\nshadowOutline',{cols,rows});
+ const points=new Float32Array((cols+1)*(rows+1)*7),fixed=new Float32Array(points.length);
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  const n=7*(j*(cols+1)+i);
+  project(-i/cols,j/rows,0,points,n);
+  project(i/cols,j/rows,0,fixed,n)
+ }
+ const rest=outline(points,fixed,true);
+ for(const j of [0,rows]){
+  const n=7*(j*(cols+1)+cols),raised=points.slice();
+  raised[n]+=25;raised[n+6]=1;
+  const shape=outline(raised,fixed,true);
+  assert.ok(!shape.includes(points[n].toFixed(1)+'px '+points[n+1].toFixed(1)+'px'));
+  assert.ok(shape.includes((points[n]+33).toFixed(1)+'px '+(points[n+1]+10).toFixed(1)+'px'));
+  assert.ok(shape.startsWith('polygon(958.0px 187.0px,')&&shape.endsWith('972.0px 977.0px)'));
+  assert.notEqual(outline(raised,fixed,false),outline(points,fixed,false));
+  assert.equal(outline(points,fixed,true),rest)
+ }
+});

@@ -62,6 +62,23 @@ function prepare(){
 }
 const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:120}):setTimeout(f,17);
 later(prepare);
+// Sample the existing curled mesh. No pixel reads, extra passes or blur.
+function shadowOutline(points,fixed,open){
+ const border=[];
+ function sample(i,j){
+  const n=7*(j*(cols+1)+i),lift=points[n+6];
+  // Light falls from the upper left. On the closed card the bottom
+  // sheet still touches the desk, so keep its thin contact shadow.
+  const x=open?points[n]+lift*8:fixed[n]-lift*2;
+  const y=open?points[n+1]+lift*10:fixed[n+1]-lift*5;
+  border.push(x.toFixed(1)+'px '+y.toFixed(1)+'px')
+ }
+ // Only the outer 32% of a row and 23% of a column can curl.
+ for(let i=0;i<cols;i+=i<cols*.64?8:4)sample(i,0);
+ for(let j=0;j<rows;j+=2)if(j<=rows*.25||j>=rows*.75)sample(cols,j);
+ for(let i=cols;i>=0;i-=i>cols*.64?4:8)sample(i,rows);
+ return 'polygon('+border.join(',')+')'
+}
 function makePaper(){
  if(counter.hidden)return;
  const panel=$('#paper'),gl=panel.getContext('webgl',{alpha:true,antialias:devicePixelRatio<1.5 && (navigator.hardwareConcurrency||4)>4,depth:true});
@@ -150,6 +167,7 @@ function makePaper(){
   if(i===3)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
   else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,[front,inside,ink][i])
  }
+ let shadowKey;
  inkChanged=false;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  gpu=(W,H,w,t,amount,hand,dir)=>{
   if(panel.width!==W||panel.height!==H){panel.width=W;panel.height=H;gl.viewport(0,0,W,H)}
@@ -167,6 +185,16 @@ function makePaper(){
     Plane.project(x,v+hand*.0177*z*u+(.5-corner)*.067*q,z,points,n);
     points[n+2]=z;points[n+5]=a[k+2]+f*(b[k+2]-a[k+2]);points[n+6]=q;
    }
+  }
+  // The page turn already projects the shadow via --reach. Only the
+  // resting corners need a new silhouette while hovering or relaxing.
+  const key=(t===0||t===1)?[t,corner,Math.ceil(lift*96),hand].join('/'):null;
+  if(key!==shadowKey){
+   shadowKey=key;
+   if(t===1)desk.style.setProperty('--left-edge',shadowOutline(points,fixed,true));
+   else desk.style.removeProperty('--left-edge');
+   if(t===0&&lift)desk.style.setProperty('--right-edge',shadowOutline(points,fixed,false));
+   else desk.style.removeProperty('--right-edge')
   }
   gl.bufferSubData(gl.ARRAY_BUFFER,0,points);
   gl.uniform2f(uniform('origin'),2*view.left/innerWidth-1,1-2*view.top/innerHeight);
@@ -190,8 +218,9 @@ function approach(v){
 desk.addEventListener('pointermove',e=>{
  if(editing||!gpu||reduce||drag||!intro.hidden||p!==target||e.pointerType==='touch')return;
  const w=view.scale*650;
- const x=view.left+view.scale*(p?270:1665),dy=e.clientY-view.top-view.scale*560;
- const dist=Math.hypot(x-e.clientX,Math.abs(dy)-w*.61);
+ const dy=e.clientY-view.top-view.scale*560;
+ const [x,y]=Plane.project(p?-1:1,dy>0?1:0);
+ const dist=Math.hypot(view.left+x*view.scale-e.clientX,view.top+y*view.scale-e.clientY);
  const strength=clamp(1-dist/Math.min(195,w*.46));
  if(strength>0)corner=dy>0?1:0;
  approach(strength*strength*(3-2*strength))

@@ -278,10 +278,10 @@ body:has(#intro[hidden]){--baseline:calc(100dvh - max(42px,calc(env(safe-area-in
  content:'';position:absolute;width:1920px;height:1080px;left:var(--scene-x);top:var(--scene-y);z-index:1;
  background:#1105049c;pointer-events:none;transform-origin:0 0;
  transform:scale(var(--scene-scale)) translate(3px,7px);
- clip-path:polygon(955px 187px,1538px 151px,1669px 941px,968px 981px)
+ clip-path:var(--right-edge,polygon(958px 187px,1538px 151px,1665px 940px,972px 977px))
 }
 #desk:not(.flat)::after{
- clip-path:polygon(307px 194px,958px 187px,974px 981px,265px 997px);
+ clip-path:var(--left-edge,polygon(307px 194px,958px 187px,972px 977px,270px 993px));
  opacity:var(--density);transform:scale(var(--scene-scale)) translate(968px,7px) scaleX(var(--reach)) translateX(-965px)
 }
 #paper,#sheet{z-index:2}
@@ -316,7 +316,7 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
-</script><script src="paper/engine.js?v=20"></script><script>
+</script><script src="paper/engine.js?v=21"></script><script>
 let quiet=false;
 function toggleUI(){
  if(!intro.hidden||$('dialog[open]')||$('#controls').inert)return;
