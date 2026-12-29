@@ -326,10 +326,10 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <div id=status role=status></div></div>
 <dialog><canvas id=zoomed width=1280 height=1811></canvas><div class=row><a href="showcase/">О проекте</a><button onclick="this.closest('dialog').close()">Закрыть</button></div></dialog>
 <button hidden id=zoom></button><button hidden id=replay></button>
-<script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
+<link rel="stylesheet" href="audio/stage.css?v=22"><script src="audio/stage.js?v=22"></script><script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
-</script><script src="paper/engine.js?v=21"></script><script>
+</script><script src="paper/engine.js?v=22"></script><script>
 let quiet=false;
 function toggleUI(){
  if(!intro.hidden||$('dialog[open]')||$('#controls').inert)return;
@@ -341,7 +341,9 @@ function toggleUI(){
 $('#eye').onclick=toggleUI;
 let lastLayout="";
 function draw(x){
- p=clamp(x);moveCamera();scene();
+ p=clamp(x);
+ if(window===parent||window.frameElement?.closest('#room:not([hidden])'))window.fireSound?.page(p,editing);
+ moveCamera();scene();
  const key=[innerWidth,innerHeight,p===0?0:p===1?1:2,editing,preview,hasOpened,quiet].join('/');
  if(key===lastLayout)return;
  lastLayout=key;
@@ -461,7 +463,7 @@ screenPort?.addEventListener('resize',keyboard);screenPort?.addEventListener('sc
 window.onkeydown=e=>{if(!intro.hidden||$('dialog[open]'))return;if((quiet&&e.key==='Escape')||(!e.repeat&&e.code==='KeyH'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey)){toggleUI();return}if(e.key==='Escape'){if(editing){e.preventDefault();$('#cancel').click();}}if(!e.target.closest('input,textarea')&&['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?1:0)}
 
 // Preserve a running audio pipeline when the platform permits volume control.
-let soundOn=false,volumeControl=false;
+let volumeControl=false;
 const nearButtons=[$('#sound'),$('#skip')];
 function dimTools(){nearButtons.forEach(el=>el.style.removeProperty('--near'))}
 $('#intro').addEventListener('pointermove',e=>{
@@ -471,15 +473,6 @@ $('#intro').addEventListener('pointermove',e=>{
 });
 $('#intro').addEventListener('pointerleave',dimTools);
 for(const btn of document.querySelectorAll('#side button'))btn.title=btn.getAttribute('aria-label');
-$('#sound').onclick=()=>{
- if(story||fading)return;
- soundOn=!soundOn;
- if(soundOn){if(volumeControl)v.volume=1;v.muted=false}
- else if(volumeControl)v.volume=0;
- else v.muted=true;
- const btn=$('#sound');btn.title=soundOn?'Выключить звук':'Включить звук';
- btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',String(soundOn))
-};
 const web=/^https?:$/.test(location.protocol),statusBox=$('#status'),front=new Image,inside=new Image,ctx=ink.getContext('2d'),v=$('video'),intro=$('#intro');
 const counter=$('#counter');
 front.src='paper/cover.webp';inside.src='paper/inside.webp';
@@ -663,6 +656,7 @@ function stage(ms){
 let atmosphereStarted=false;
 function startAtmosphere(){}
 function finishStory(){
+ window.fireSound?.arrived();window.fireSound?.wash();
  startAtmosphere();
  v.pause();v.muted=true;v.muted=true;
  cancelAnimationFrame(storyFrame);title.style.transform='';title.classList.remove('playing');glyphs.forEach(g=>g.style.opacity=1);glyphs=[];story=false;intro.hidden=true;intro.classList.remove('story');verse.replaceChildren();releaseMask();field=colour=null;
@@ -672,7 +666,7 @@ function beginStory(){
  if(story||intro.hidden||fading)return;
  v.pause();v.muted=true;v.muted=true;
  if(reduce){finishStory();return}
- story=true;startAtmosphere();intro.classList.add('story');$('#tools').querySelectorAll('.ember').forEach(el=>el.remove());
+ story=true;window.fireSound?.title();startAtmosphere();intro.classList.add('story');$('#tools').querySelectorAll('.ember').forEach(el=>el.remove());
  $('#controls').inert=desk.inert=$('#side').inert=true;
  if(!colour)makeWash();
  wc.fillStyle='#0a0808';wc.fillRect(0,0,wash.width,wash.height);

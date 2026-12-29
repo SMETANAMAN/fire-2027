@@ -92,3 +92,25 @@ test('The shadow follows either lifted corner and holds at the spine',()=>{
   assert.equal(outline(points,fixed,true),rest)
  }
 });
+test('Showcase and standalone card use one sound controller per top window',()=>{
+ const gallery=read('showcase/index.html'),card=read('index.html'),frame=read('showcase/write.html');
+ for(const html of [gallery,card,frame])assert.equal(html.match(/audio\/stage\.js/g)?.length,1);
+ assert.ok(frame.includes('data-editor'));
+ const calls=[];
+ const env={window:{},parent:{fireSound:{bind:doc=>calls.push(doc)}},URL,
+  document:{currentScript:{src:'https://example.org/audio/stage.js',hasAttribute:()=>true},querySelector:()=>null}};
+ runInNewContext(read('audio/stage.js'),env);
+ assert.equal(env.window.fireSound,env.parent.fireSound);
+ assert.deepEqual(calls,[env.document])
+});
+test('Muted first visit does not construct audio or fetch tracks',()=>{
+ const button={setAttribute(){}};
+ const doc={currentScript:{src:'https://example.org/audio/stage.js'},querySelector:()=>null,
+  createElement:()=>button,body:{append(){}},addEventListener(){}};
+ const win={};
+ runInNewContext(read('audio/stage.js'),{URL,performance,window:win,parent:win,location:{hash:''},document:doc,
+  localStorage:{getItem:()=>null},MutationObserver:class {observe(){}}});
+ assert.equal(button.title,'Включить звук');
+ win.fireSound.open('hero');win.fireSound.page(.4,false);win.fireSound.page(1,true);
+ win.fireSound.back();win.fireSound.open('film');win.fireSound.back()
+});

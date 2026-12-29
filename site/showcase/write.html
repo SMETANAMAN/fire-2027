@@ -313,10 +313,10 @@ body.projected #controls #edit :is(input,textarea)::selection{background:#9c673b
 <div id=status role=status></div></div>
 <dialog><canvas id=zoomed width=1280 height=1811></canvas><button onclick="this.closest('dialog').close()">Закрыть</button></dialog>
 <button hidden id=zoom></button><button hidden id=replay></button>
-<script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
+<script data-editor src="audio/stage.js?v=22"></script><script src="paper/plane.js?v=20"></script><script id=payload type=application/json>""</script><script>
 const $=s=>document.querySelector(s),desk=$('#desk'),ink=$('#ink'),msg=$('textarea'),nick=$('input'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let hasOpened=false,p=0,target=0,frame,drag=null,preview=false,old='',editing=false,snap=[];
-</script><script src="paper/engine.js?v=21"></script><script>
+</script><script src="paper/engine.js?v=22"></script><script>
 let quiet=false;
 function toggleUI(){
  if(!intro.hidden||$('dialog[open]')||$('#controls').inert)return;
@@ -328,7 +328,9 @@ function toggleUI(){
 $('#eye').onclick=toggleUI;
 let lastLayout="";
 function draw(x){
- p=clamp(x);moveCamera();scene();
+ p=clamp(x);
+ if(window===parent||window.frameElement?.closest('#room:not([hidden])'))window.fireSound?.page(p,editing);
+ moveCamera();scene();
  const key=[innerWidth,innerHeight,p===0?0:p===1?1:2,editing,preview,hasOpened,quiet].join('/');
  if(key===lastLayout)return;
  lastLayout=key;

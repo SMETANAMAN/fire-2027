@@ -1,0 +1,18 @@
+#sound{display:none!important}
+#question{right:calc(70px + env(safe-area-inset-right))!important}
+#question span{max-width:calc(100vw - 84px)}
+#audio-switch{
+ position:fixed;top:calc(var(--visible-top,0px) + env(safe-area-inset-top) + 10px);
+ right:calc(12px + env(safe-area-inset-right));z-index:1000;
+ width:48px;height:48px;padding:0;display:grid;place-items:center;
+ background:linear-gradient(165deg,#42291b,#25140e);color:#f4d49f;
+ border:none;border-radius:2px;box-shadow:0 4px 12px #10040052;cursor:pointer;
+ transition:filter .15s,color .2s;touch-action:manipulation
+}
+#audio-switch::after{content:"";position:absolute;inset:5px;opacity:.7;background:linear-gradient(135deg,currentColor 4px,transparent 4.6px) left top/8px 8px no-repeat,linear-gradient(-45deg,currentColor 4px,transparent 4.6px) right bottom/8px 8px no-repeat}
+#audio-switch[aria-pressed=true]{color:#ffda85}
+#audio-switch[aria-pressed=true] .slash,#audio-switch[aria-pressed=false] .ring{display:none}
+#audio-switch:hover{filter:brightness(1.26)}
+#audio-switch:focus-visible{outline:2px solid #f0d099;outline-offset:2px}
+#plate button:not(#audio-switch){margin-right:58px}
+dialog #audio-switch{position:fixed!important;display:grid!important;padding:0!important}

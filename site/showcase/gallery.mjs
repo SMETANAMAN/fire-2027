@@ -75,21 +75,23 @@ function awaitReady(){
 }
 function finish(){
  if(awaitReady())return;
- if(finished)return;finished=true;cancelAnimationFrame(frame);
+ if(finished)return;window.fireSound?.arrived();finished=true;cancelAnimationFrame(frame);
  dimensions();apply({move:1,black:0,seal:0,letters:Infinity});
  cover.hidden=seal.hidden=hint.hidden=true;field=colour=null;wash.width=wash.height=1;
  document.body.classList.remove('entering');stage.inert=false;$('debug').disabled=false;
  if(document.activeElement===cover)cover.blur();
 }
+let swept=false;
 function tick(now){
  if(finished||skipping)return;
  if(now-start>=3130&&!loaded){awaitReady();return}
+ if(!swept&&now-start>=2330){swept=true;window.fireSound?.wash()}
  const t=now-start,move=smooth((t-2330)/950),black=1-smooth((t-3140)/1630);
  apply({move,black,seal:smooth((t-40)/600)*(1-smooth((t-2050)/540)),letters:t});
  // The top gradient is behind the opaque cover, so it emerges with the scene.
  if(t>=4770){finish();return;}frame=requestAnimationFrame(tick);
 }
-function begin(){if(started||finished||skipping)return;started=true;dimensions();start=performance.now();tick(start);}
+function begin(){if(started||finished||skipping)return;started=true;window.fireSound?.title();dimensions();start=performance.now();tick(start);}
 function skip(){
  if(!loaded){skipping=true;cancelAnimationFrame(frame);awaitReady();return}
  if(finished||skipping)return;
@@ -189,10 +191,10 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=21';main.append(book);
+ book.title='Открытка';book.src='write.html?v=22';main.append(book);
  book.onerror=reject
 });
-movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
+window.fireSound?.bindVideo(movie);movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
 movie.src='../intro.mp4?v=12';movie.onended=back;main.append(movie);
 const pages={};
 for(const [id,body] of Object.entries(notes)){
@@ -215,7 +217,7 @@ Promise.all([master.decode(),prepared,filmReady,document.fonts.ready,lighting.pr
 });
 function openRoom(id){
  if(!finished||busy||!room.hidden)return;
- current=id;
+ current=id;window.fireSound?.open(id);
  if(id==='film')movie.currentTime=0;
  change(()=>{
   for(const item of main.children)item.hidden=true;
@@ -228,7 +230,8 @@ function openRoom(id){
 }
 function back(){
  if(room.hidden||busy)return;
- movie.pause();
+ window.fireSound?.back();
+ if(current==='film'&&!movie.paused){setTimeout(()=>{if(current==='film'&&(busy||room.hidden))movie.pause()},350)}else movie.pause();
  change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true');lighting.setActive(true)},false)
 }
 $('home').onclick=back;

@@ -206,6 +206,7 @@ function makePaper(){
  panel.hidden=false;sheet.hidden=true
 }
 function approach(v){
+ window.fireSound?.corner(v);
  goal=v;
  if(hoverFrame)return;
  function advance(){
