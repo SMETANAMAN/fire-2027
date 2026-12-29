@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="../star.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../star.svg"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" href="master.webp" as="image" fetchpriority="high">
-<link rel="modulepreload" href="gallery.mjs?v=25">
+<link rel="modulepreload" href="gallery.mjs?v=26">
 <link rel="preload" href="../font.ttf" as="font" crossorigin>
 <link rel="preload" href="../bold.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="folio.css?v=25"><title>Год Огня 2027</title><link rel="preload" href="../serif.ttf" as="font" type="font/ttf" crossorigin>
@@ -30,9 +30,10 @@ body.entering #debug,body.entering #debug-info,body.entering #status,body.enteri
 <svg id="intro-seal" viewBox="-110 -28 220 56" aria-hidden="true"><path fill="currentColor" d="M-109 0-31-.7-31 .7ZM109 0 31-.7 31 .7ZM0-26 4-6 15-15 6-4 26 0 6 4 15 15 4 6 0 26-4 6-15 15-6 4-26 0-6-4-15-15-4-6Z"/></svg>
 <div id="intro-hint" aria-hidden="true">Нажмите, чтобы пропустить</div>
 <div id="stage" inert><div id="rail"><div id="scene-world"><canvas id="scene-light" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1672 941"><image href="master.webp" width="1672" height="941"/></svg></div></div><div id="tooltip" hidden></div><div id="pan-hint" hidden>← Перемещайте витрину →</div>
-<footer id="credit"><small>© Артём Егоров, 2026. Студия ШДД. <span>Все права защищены</span></small>
-<button id="terms" type="button" aria-haspopup="dialog" aria-controls="rights">Авторство и условия использования</button></footer>
-<a id="author" href="https://t.me/art_ego" target="_blank" rel="noopener noreferrer" aria-label="Telegram автора @art_ego" title="Telegram автора · @art_ego"><svg aria-hidden="true" viewBox="0 0 32 32" width="23" height="23" fill="currentColor"><path d="M2 15 28 4Q30 3 29 7L24 27Q23 29 21 27L14 22 10 26 10 19 24 8 7 18Z"/></svg><span>Telegram автора</span></a></div>
+<footer id="credit">
+<button id="terms" type="button" aria-haspopup="dialog" aria-controls="rights" aria-label="Авторство и условия использования"><small>© Артём Егоров, 2026. Студия ШДД. Все права защищены</small><span>Авторство и условия использования</span></button>
+</footer>
+<a id="author" href="https://t.me/design_shdd" target="_blank" rel="noopener noreferrer" aria-label="Telegram студии @design_shdd" title="Telegram студии · @design_shdd"><svg aria-hidden="true" viewBox="0 0 32 32" width="23" height="23" fill="currentColor"><path d="M2 15 28 4Q30 3 29 7L24 27Q23 29 21 27L14 22 10 26 10 19 24 8 7 18Z"/></svg><span>Telegram студии</span></a></div>
 <button hidden id="debug">Сетка</button>
 <section hidden id="room"><button id="home" aria-label="К витрине" title="К витрине"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><path d="M4 16 16 8 11 14.6 29 15.4 29 16.6 11 17.4 16 24Z"/></svg></button><div id="question" hidden><button id="why" aria-label="Почему нельзя посмотреть обратную сторону открытки?" aria-haspopup="dialog">?</button><span role="tooltip">Почему нельзя посмотреть обратную сторону открытки?</span></div><main></main></section>
 <dialog id="rights" aria-labelledby="rights-title">
@@ -82,11 +83,16 @@ main>article,main>video{max-height:calc(100% - 130px)}
 body.switching #intro-cover{pointer-events:auto}
 #stage[inert] :is(#credit,#author){visibility:hidden}
 #credit,#author{position:absolute;z-index:6;bottom:calc(14px + env(safe-area-inset-bottom));color:#f5d9ab;font:17px Book,Georgia,serif}
-#credit{left:calc(16px + env(safe-area-inset-left));bottom:calc(9px + env(safe-area-inset-bottom));max-width:calc(100% - 240px - env(safe-area-inset-left) - env(safe-area-inset-right));font-size:15px;text-shadow:0 1px 3px #000,0 0 4px #000,0 0 8px #000;pointer-events:none}
-#credit small{display:block;font-size:inherit;opacity:.84;line-height:1.15;text-wrap:pretty}
-#credit small span{white-space:nowrap}
-#terms{display:block;padding:5px 0;min-height:28px;background:none;border:none;opacity:.93;text-shadow:inherit;text-decoration:underline;text-decoration-color:#ebce9f73;text-underline-offset:3px;pointer-events:auto}
+#credit{left:calc(16px + env(safe-area-inset-left));width:calc(100% - 240px - env(safe-area-inset-left) - env(safe-area-inset-right));container-type:inline-size;pointer-events:none}
+#terms{display:flex;align-items:center;gap:1em;white-space:nowrap;padding:0;min-height:44px;font-size:14px;line-height:1.2;background:none;border:none;opacity:.58;text-shadow:0 1px 3px #000,0 0 5px #000;pointer-events:auto;transition:opacity .16s}
+#terms small{font-size:inherit}
+#terms span{text-decoration:underline;text-decoration-color:#ebce9f88;text-underline-offset:3px}
 #terms:is(:hover,:focus-visible){opacity:1;color:#fff1d2}
+@container (max-width:610px){
+ #terms{font-size:min(14px,4.1cqw)}
+ #terms span{display:none}
+ #terms small{text-decoration:underline;text-decoration-color:#ebce9f66;text-underline-offset:3px}
+}
 #rights{width:min(92vw,560px);max-width:none;max-height:calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:clamp(18px,4vw,36px);overscroll-behavior:contain;background:linear-gradient(145deg,#362116,#1c100b);color:#ffeaca;font:clamp(18px,2vw,21px)/1.3 Book,Georgia,serif}
 #rights::backdrop{background:#0c0603bb}
 #rights h2{outline:none;margin:0;font:inherit;font-size:1.35em;line-height:1.1;color:#efc791;text-wrap:balance}
@@ -97,8 +103,7 @@ body.switching #intro-cover{pointer-events:auto}
 #rights form button:hover{filter:brightness(1.25)}
 @media(prefers-reduced-motion:no-preference){#rights[open]{animation:show-rights .22s ease-out}@keyframes show-rights{from{opacity:0;translate:0 12px}}}
 @media(max-width:680px),(max-height:500px){
- #credit{font-size:14px;left:calc(12px + env(safe-area-inset-left));max-width:calc(100% - 86px - env(safe-area-inset-left) - env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom))}
- #terms{min-height:32px}
+ #credit{left:calc(12px + env(safe-area-inset-left));width:calc(100% - 84px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 }
 #author,#why,#understood{background:linear-gradient(165deg,#42291b,#25140e);border:1px solid #b98a515e;border-radius:3px;color:#f4d49f;box-shadow:inset 0 0 0 3px #27160d,inset 0 0 0 4px #bc8c4b33,0 4px 14px #0006;transition:filter .16s}
 #author{right:calc(16px + env(safe-area-inset-right));display:flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;padding:0 17px}
@@ -117,4 +122,4 @@ body.switching #intro-cover{pointer-events:auto}
 @media(max-width:680px),(max-height:500px){#author span{display:none}#author{padding:0 10px}#stage #pan-hint{bottom:calc(74px + env(safe-area-inset-bottom))}}
 
 </style>
-<link rel="stylesheet" href="../actions.css?v=17"><link rel="stylesheet" href="../audio/stage.css?v=24"><script src="../audio/stage.js?v=24"></script><script type="module" src="gallery.mjs?v=25"></script></body></html>
+<link rel="stylesheet" href="../actions.css?v=17"><link rel="stylesheet" href="../audio/stage.css?v=24"><script src="../audio/stage.js?v=24"></script><script type="module" src="gallery.mjs?v=26"></script></body></html>
