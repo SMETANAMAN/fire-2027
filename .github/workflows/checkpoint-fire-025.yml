@@ -1,0 +1,19 @@
+name: Checkpoint fire-025
+on:
+  push:
+    branches: [checkpoint-fire-025]
+permissions:
+  contents: write
+jobs:
+  checkpoint:
+    if: github.event.created && github.repository == 'SMETANAMAN/fire-2027'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 9a5f2c22f797cd0eb42b95a6761366b772a5262b
+      - name: Tag the verified Pages revision without moving existing tags
+        run: |
+          git tag fire-025 9a5f2c22f797cd0eb42b95a6761366b772a5262b
+          git push origin refs/tags/fire-025
