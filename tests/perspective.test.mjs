@@ -114,3 +114,18 @@ test('Muted first visit does not construct audio or fetch tracks',()=>{
  win.fireSound.open('hero');win.fireSound.page(.4,false);win.fireSound.page(1,true);
  win.fireSound.back();win.fireSound.open('film');win.fireSound.back()
 });
+test('The native film mute stays local and resets on each visit',()=>{
+ const button={setAttribute(){}},movie={},win={};
+ const doc={currentScript:{src:'https://example.org/audio/stage.js'},
+  querySelector:q=>q==='#intro-cover'?{}:null,createElement:()=>button,body:{append(){}},addEventListener(){}};
+ runInNewContext(read('audio/stage.js'),{URL,window:win,parent:win,document:doc,
+  localStorage:{getItem:()=>null},MutationObserver:class {observe(){}}});
+ const sound=win.fireSound;
+ sound.bindVideo(movie);sound.arrived();
+ for(let visit=0;visit<2;visit++){
+  sound.open('film');assert.equal(movie.muted,true);assert.equal(button.hidden,true);
+  movie.muted=false;sound.playing();button.onclick({stopPropagation(){}});
+  assert.equal(movie.muted,false);assert.equal(button.title,'Включить звук');
+  sound.back();assert.equal(button.hidden,false)
+ }
+});

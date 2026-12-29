@@ -191,10 +191,10 @@ const prepared=new Promise((resolve,reject)=>{
   if(e.data==='card-error')reject(Error('card'));
   if(e.data==='fire-return')back()
  });
- book.title='Открытка';book.src='write.html?v=22';main.append(book);
+ book.title='Открытка';book.src='write.html?v=23';main.append(book);
  book.onerror=reject
 });
-window.fireSound?.bindVideo(movie);movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
+window.fireSound?.bindVideo(movie);movie.onplaying=()=>window.fireSound?.playing();movie.controls=true;movie.playsInline=true;movie.preload='auto';movie.hidden=true;
 movie.src='../intro.mp4?v=12';movie.onended=back;main.append(movie);
 const pages={};
 for(const [id,body] of Object.entries(notes)){
@@ -230,8 +230,8 @@ function openRoom(id){
 }
 function back(){
  if(room.hidden||busy)return;
+ movie.pause();
  window.fireSound?.back();
- if(current==='film'&&!movie.paused){setTimeout(()=>{if(current==='film'&&(busy||room.hidden))movie.pause()},350)}else movie.pause();
  change(()=>{room.hidden=true;room.setAttribute('aria-hidden','true');lighting.setActive(true)},false)
 }
 $('home').onclick=back;
